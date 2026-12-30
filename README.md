@@ -92,13 +92,13 @@ beforehand:
 
 | Measure | Earth | Middle of 20 planets | Range allowed |
 |---|---|---|---|
-| Land's share of the surface | 27.7% | 26.6% | ± 4 points |
+| Land's share of the surface | 27.7% | 27.0% | ± 4 points |
 | Lowest 1% of the surface lies below | −5,863 m | −5,965 m | ± 500 m |
-| Middle height | −3,300 m | −3,176 m | ± 500 m |
-| Highest 5% lies above | 1,031 m | 875 m | ± 500 m |
-| Highest 1% lies above | 2,301 m | 2,371 m | ± 500 m |
-| Mean age of the sea floor | 64 million years | 56 million years | ± 15 |
-| Sea floor made each year | 3.4 km² | 3.6 km² | ± 1 |
+| Middle height | −3,300 m | −3,179 m | ± 500 m |
+| Highest 5% lies above | 1,031 m | 884 m | ± 500 m |
+| Highest 1% lies above | 2,301 m | 2,426 m | ± 500 m |
+| Mean age of the sea floor | 64 million years | 55 million years | ± 15 |
+| Sea floor made each year | 3.4 km² | 3.7 km² | ± 1 |
 
 That is a fair test of the middle planet and not of each one: single planets differ from Earth by more. Several
 settings were tuned to Earth on other seeds first, so it does not show that the rules are right.
@@ -111,9 +111,9 @@ below sea level. The highest cells are averages over about 120 km, so there are 
 On one computer with the same versions of Python's libraries, a seed always gives the same planet, to the last bit. On
 another kind of computer with the same versions, heights differ by less than a metre.
 
-Other versions of SciPy can give a **different** planet for some seeds: 7 of the 20 test seeds did between SciPy 1.15.3
-and 1.18.1. A few cells on plate edges can go to either of two plates, SciPy's solver picks one, and its choice has
-changed. If you need the same planet everywhere, install the versions the tests are made with:
+Version 0.2.0 changes which plate gets a cell when several layouts fit equally well. This moves 8 of the 20
+reference planets compared with 0.1.0. All 20 now have the same plate layout with SciPy 1.15.3 and 1.18.1.
+For the library versions used to make the reference planets, install:
 
 ```
 python -m pip install ".[exact]"
@@ -125,8 +125,8 @@ That works on Python 3.10 to 3.13.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the tests and lists good first jobs.
 
-No specialist has reviewed the science yet. The tests compare the planets with those of an earlier program that this one
-was rewritten from.
+No specialist has reviewed the science yet. The tests compare generated planets with the
+[reference measurements](tests/reference_planets.json).
 
 The code is under the [MIT licence](LICENSE). One data file is by others and under CC BY 4.0: see
 [THIRD_PARTY.md](THIRD_PARTY.md).

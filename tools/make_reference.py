@@ -15,9 +15,8 @@ REFERENCE = ROOT/"tests"/"reference_planets.json"
 EXACT = {"numpy": "2.2.6", "scipy": "1.15.3"}
 SEEDS = ("414074", "415716", "420424", "424658", "430020", "432630", "433950", "437191", "438103", "443356",
          "451073", "452888", "459528", "459786", "463710", "476197", "476448", "486805", "494199", "495900")
-ABOUT = ("20 planets made by the earlier program that this package was rewritten from, at level 6, with numpy 2.2.6 "
-         "and scipy 1.15.3 on Linux. Heights are above the sea, at these shares of the surface: 1, 5, 10, 25, 50, 75, "
-         "90, 95 and 99%.")
+ABOUT = ("20 reference planets at level 6, made with numpy 2.2.6 and scipy 1.15.3 on Linux. Heights are above the sea, "
+         "at these shares of the surface: 1, 5, 10, 25, 50, 75, 90, 95 and 99%.")
 
 
 def planet(seed: str) -> dict:

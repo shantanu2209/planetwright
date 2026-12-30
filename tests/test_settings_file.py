@@ -45,3 +45,11 @@ def test_cli_exits_2_with_one_line(tmp_path, capsys):
     assert main(["1", "--settings", str(path)]) == 2
     lines = capsys.readouterr().err.strip().splitlines()
     assert len(lines) == 1 and "flat.json" in lines[0]
+
+def test_out_of_range_value_names_the_file(tmp_path, capsys):
+    path = write(tmp_path, "negative.json", '{"relief": {"half_km": -1}}')
+    with pytest.raises(ValueError, match=r"negative\.json: .*relief\.half_km"):
+        load_settings(path)
+    assert main(["1", "--settings", str(path)]) == 2
+    lines = capsys.readouterr().err.strip().splitlines()
+    assert len(lines) == 1 and str(path) in lines[0] and "relief.half_km" in lines[0]

@@ -22,16 +22,18 @@ def load_settings(source=None) -> dict:
     {"planet": {"ocean_volume_m3": 1.0e18}}. A name the builder does not know is an error, so a typing slip is not ignored.
     """
     settings = default_settings()
-    if source is not None:
-        if isinstance(source, dict):
+    if source is None or isinstance(source, dict):
+        if source is not None:
             settings = _merged(settings, source, "")
-        else:
-            changes = _read_changes(source)
-            try:
-                settings = _merged(settings, changes, "")
-            except ValueError as problem:
-                raise ValueError("%s: %s" % (source, problem)) from None
-    _check_settings(settings)
+        _check_settings(settings)
+        return settings
+
+    changes = _read_changes(source)
+    try:
+        settings = _merged(settings, changes, "")
+        _check_settings(settings)
+    except ValueError as problem:
+        raise ValueError("%s: %s" % (source, problem)) from None
     return settings
 
 

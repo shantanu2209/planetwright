@@ -5,10 +5,14 @@ import argparse
 import hashlib
 import json
 import math
+import platform
 import sys
 from pathlib import Path
 
-from . import Refused, __version__, build_planet, render
+import numpy as np
+import scipy
+
+from . import Refused, __version__, build_planet, default_settings, render
 from .coasts import coastlines
 
 
@@ -47,6 +51,15 @@ def main(argv=None) -> int:
     return 0
 
 
+def settings_changes(settings, defaults):
+    """Keep only branches with at least one changed leaf."""
+    changes = {}
+    for key, value in settings.items():
+        if value != defaults[key]:
+            changes[key] = settings_changes(value, defaults[key]) if isinstance(value, dict) else value
+    return changes
+
+
 def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
     for folder in (out, *out.parents):
         if folder.exists() or folder.is_symlink():
@@ -73,6 +86,9 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
     render.write_png(out/"seafloor-age.png", age_picture)
     planet.save(out/"planet.npz")
     summary = dict(planet.summary(), seed=seed, level=args.level, version=__version__, digest=planet.digest(),
+                   runtime={"python": platform.python_version(), "system": platform.system(),
+                            "numpy": np.__version__, "scipy": scipy.__version__},
+                   settings_changes=settings_changes(planet.settings, default_settings()),
                    height_map={"black_is_m": low, "white_is_m": high},
                    seafloor_age_map={"oldest_myr": oldest})
     print("Land covers %.0f%% of it, and its highest cell stands %.0f m above the sea." % (100*summary["land_share"], summary["highest_m"]))

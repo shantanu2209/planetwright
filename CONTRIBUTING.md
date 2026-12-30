@@ -19,6 +19,10 @@ The range check uses the unrounded medians.
 
 ## Rules for changes
 
+Add a line to [the changelog](CHANGELOG.md) for each change a user would notice.
+If the same seed and settings now give a different planet, use the heading
+“Changes that move planets”.
+
 - **A change that moves planets must say so.** Any change to the order of random draws, or to arithmetic, can change
   every planet. The tests in `tests/test_reference.py` will show it. Such a change needs a reason and a new version
   number, and it makes the reference file again.

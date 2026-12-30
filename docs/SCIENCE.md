@@ -20,7 +20,14 @@ No part of this has been reviewed by a geophysicist, and none should be read as 
 | Warps, thresholds, tries | Chosen | |
 
 Each cell goes to a near plate, at the least total distance for which every plate gets its area: a linear programme,
-solved by SciPy's HiGHS. Plate edges on a mesh are zigzags, so rates are averaged over steps of eight faces.
+solved by SciPy's HiGHS. This can split a cell between plates. We give each split cell to one of those plates,
+keeping the largest error in any plate's area as small as possible.
+
+Several layouts can do equally well. We first move as few cells as possible away from the plate that held the
+largest share of each. If that still leaves a tie, we keep the most area on its original plate. For example, of two
+equal cells split 60:40 and 90:10, we would move the 60:40 one. These are choices about rounding the layout.
+
+Plate edges on a mesh are zigzags, so rates are averaged over steps of eight faces.
 
 ## 2. Continents and their crust (`continents`, `crust`)
 

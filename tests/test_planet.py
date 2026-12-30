@@ -8,9 +8,18 @@ import pytest
 from planetwright import Refused, build_planet, default_settings, load_settings
 from planetwright.columns import ColumnTables, stretched_height
 from planetwright.mesh import unit_mesh
-from planetwright.plates import draw_areas
+from planetwright.plates import _whole_cells, draw_areas
 from planetwright.seafloor import depth_from_age, fill_below, rise_m
 from planetwright.sphere import FOUR_PI, network, reach, stream
+
+
+@pytest.mark.parametrize("a, b, expected", [(5, 6, [1, 0, 0]), (6, 5, [0, 2, 0])])
+def test_split_cells_keep_the_most_area_when_the_number_of_changes_ties(a, b, expected):
+    # The last cell sets the smallest possible worst error at 7. Either of the
+    # first two can leave plate 0, but moving the 5:4 split loses less area.
+    shares = np.array([[a, 9 - a, 0, 0], [b, 0, 9 - b, 0], [8, 0, 0, 7]], dtype=float)
+    owner = _whole_cells(shares, shares.sum(axis=1), shares.sum(axis=0))
+    np.testing.assert_array_equal(owner, expected)
 
 
 def test_mesh_covers_the_sphere():

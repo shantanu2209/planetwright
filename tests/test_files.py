@@ -79,6 +79,10 @@ def test_command(tmp_path, capsys):
     assert main(["8", "--level", "4", "--out", str(out), "--width", "200", "--settings", str(tmp_path/"s.json")]) == 0
     assert sorted(p.name for p in out.iterdir()) == ["globe.png", "height.png", "map.png", "planet.npz", "seafloor-age.png", "summary.json"]
     summary = json.loads((out/"summary.json").read_text())
+    assert summary["settings_changes"] == {"continents": {"share": 0.3}}
+    assert set(summary["runtime"]) == {"python", "numpy", "scipy", "system"}
+    assert all(summary["runtime"].values())
+    assert summary["runtime"]["numpy"] == np.__version__
     age_pixels = read_png(out/"seafloor-age.png")
     assert age_pixels.shape == (100, 200, 3)
     assert summary["seafloor_age_map"]["oldest_myr"] > 0
@@ -194,3 +198,10 @@ def test_reject_file_before_build(tmp_path, monkeypatch, capsys):
     error = capsys.readouterr().err.splitlines()
     assert len(error) == 1 and str(out) in error[0]
     assert out.read_text() == "keep"
+
+
+def test_default_summary_has_no_overrides(tmp_path):
+    out = tmp_path/"planet"
+    assert main(["7", "--level", "3", "--width", "32", "--out", str(out)]) == 0
+    summary = json.loads((out/"summary.json").read_text(encoding="utf-8"))
+    assert summary["settings_changes"] == {}

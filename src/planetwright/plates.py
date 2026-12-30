@@ -227,8 +227,8 @@ def _cheapest_shares(cost, capacity, target, start):
 
 
 def _whole_cells(shares, capacity, target):
-    """Give every split cell whole to one plate: first the least largest error, then the fewest changes from the plate
-    that held most of the cell."""
+    """Minimise the largest plate area error, then move the fewest cells away from their largest share.
+    Among those layouts keep as much of the original area on its plate as possible."""
     plates = shares.shape[1]
     owner = np.argmax(shares >= (shares.max(axis=1) - _TOLERANCE*capacity)[:, None], axis=1)
     split = np.flatnonzero((shares > 0.0).sum(axis=1) > 1)
@@ -274,6 +274,10 @@ def _whole_cells(shares, capacity, target):
         return again, float(np.abs(np.bincount(again, weights=capacity, minlength=plates) - target).max())
 
     first, least = solve(np.concatenate([np.zeros(n), [1.0]]), np.inf)
-    changes = np.concatenate([(owner[pair_cell] != pair_plate).astype(float), [0.0]])
-    second, error = solve(changes, least + _TOLERANCE)
+    # Losing a share costs its area. One more change costs the area of all split
+    # cells, more than any saving from choosing a different set of shares.
+    changed = owner[pair_cell] != pair_plate
+    lost = capacity[pair_cell] - shares[pair_cell, pair_plate]
+    cost = changed*capacity[split].sum() + lost
+    second, error = solve(np.append(cost, 0.0), least + _TOLERANCE)
     return second if error <= least + _TOLERANCE else first

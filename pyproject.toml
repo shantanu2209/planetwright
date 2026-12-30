@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "planetwright"
-version = "0.1.0"
+version = "0.2.0"
 description = "Builds plausible Earth-like planets from a seed: plates, continents, mountains, sea floor and a sea."
 readme = "README.md"
 requires-python = ">=3.10"
