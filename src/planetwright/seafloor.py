@@ -165,10 +165,12 @@ def roughness(seed, mesh, where, spec):
     low, high = int(spec["lowest_degree"]), int(spec["highest_degree"])
     rng = np.random.default_rng(seed + _ROUGHNESS_OFFSET)
     drawn = {l: rng.standard_normal(2*l + 1) for l in range(low, high + 1)}
-    p = mesh.points/np.linalg.norm(mesh.points, axis=1)[:, None]
+    # Only these cells contribute to the weighted mean and the result.
+    points = mesh.points[where]
+    p = points/np.linalg.norm(points, axis=1)[:, None]
     theta, phi = np.arccos(np.clip(p[:, 2], -1.0, 1.0)), np.arctan2(p[:, 1], p[:, 0])
-    field = np.zeros(mesh.cells)
-    for start in range(0, mesh.cells, _CHUNK):
+    field = np.empty(len(points))
+    for start in range(0, len(points), _CHUNK):
         part = slice(start, start + _CHUNK)
         y = sph_harm_y_all(high, high, theta[part], phi[part])
         total = 0
@@ -177,6 +179,6 @@ def roughness(seed, mesh, where, spec):
             total = total + math.sqrt(1.0/(math.sqrt(l*(l + 1.0))*(2*l + 1)))*one
         field[part] = total
     weight = mesh.area_m2[where]/mesh.area_m2[where].sum()
-    centred = field[where] - float((weight*field[where]).sum())
+    centred = field - float((weight*field).sum())
     out[where] = centred*float(spec["rms_m"])/float(math.sqrt(float((weight*centred*centred).sum())))
     return out
