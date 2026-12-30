@@ -163,3 +163,34 @@ def test_invalid_latitude(angle, capsys):
         main(["8", "--latitude", angle])
     assert exc.value.code == 2
     assert "latitude" in capsys.readouterr().err
+
+
+def test_reusing_output_removes_only_previous_optional_files(tmp_path):
+    args = ["--level", "3", "--width", "64", "--out", str(tmp_path)]
+    assert main(["8", *args, "--coasts", "--plates", "--pgm", "--sinusoidal"]) == 0
+    names = ["coasts.geojson", "plates.png", "height.pgm", "sinusoidal.png"]
+    assert all((tmp_path/name).exists() for name in names)
+    (tmp_path/"notes.txt").write_text("keep")
+    assert main(["9", *args]) == 0
+    assert not any((tmp_path/name).exists() for name in names)
+    assert (tmp_path/"notes.txt").read_text() == "keep"
+
+
+def test_leave_user_files_with_optional_names(tmp_path):
+    args = ["8", "--level", "3", "--width", "64", "--out", str(tmp_path)]
+    assert main(args + ["--plates"]) == 0
+    for name in ("plates.png", "coasts.geojson"):
+        (tmp_path/name).write_text("mine")
+    assert main(args) == 0
+    for name in ("plates.png", "coasts.geojson"):
+        assert (tmp_path/name).read_text() == "mine"
+
+
+def test_reject_file_before_build(tmp_path, monkeypatch, capsys):
+    out = tmp_path/"file"
+    out.write_text("keep")
+    monkeypatch.setattr("planetwright.cli.build_planet", lambda *args: pytest.fail("started build"))
+    assert main(["8", "--out", str(out)]) == 2
+    error = capsys.readouterr().err.splitlines()
+    assert len(error) == 1 and str(out) in error[0]
+    assert out.read_text() == "keep"

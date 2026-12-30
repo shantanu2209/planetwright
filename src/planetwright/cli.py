@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -47,6 +48,12 @@ def main(argv=None) -> int:
 
 
 def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
+    for folder in (out, *out.parents):
+        if folder.exists() or folder.is_symlink():
+            if not folder.is_dir():
+                print("Error: cannot use %s as an output folder" % out, file=sys.stderr)
+                return 2
+            break
     print("Building planet %d. This takes a few seconds at level 6 and longer at finer levels." % seed)
     try:
         planet = build_planet(seed, args.level, args.settings)
@@ -68,7 +75,6 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
     summary = dict(planet.summary(), seed=seed, level=args.level, version=__version__, digest=planet.digest(),
                    height_map={"black_is_m": low, "white_is_m": high},
                    seafloor_age_map={"oldest_myr": oldest})
-    (out/"summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print("Land covers %.0f%% of it, and its highest cell stands %.0f m above the sea." % (100*summary["land_share"], summary["highest_m"]))
     files = "map.png, globe.png, height.png, seafloor-age.png, planet.npz"
     if args.plates:
@@ -83,6 +89,23 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
     if args.coasts:
         (out/"coasts.geojson").write_text(json.dumps(coastlines(planet), allow_nan=False) + "\n", encoding="utf-8")
         files += ", coasts.geojson"
+    # Remember only optional files we wrote. A matching name alone is not evidence of ownership.
+    try:
+        previous = json.loads((out/"summary.json").read_text(encoding="utf-8")).get("optional_files", {})
+    except (OSError, ValueError, AttributeError):
+        previous = {}
+    current = {}
+    for name, requested in (("plates.png", args.plates), ("sinusoidal.png", args.sinusoidal),
+                            ("height.pgm", args.pgm), ("coasts.geojson", args.coasts)):
+        path = out/name
+        if requested:
+            current[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        elif isinstance(previous, dict) and name in previous and not path.is_symlink() and path.is_file():
+            if hashlib.sha256(path.read_bytes()).hexdigest() == previous[name]:
+                path.unlink()
+    if current:
+        summary["optional_files"] = current
+    (out/"summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print("Written to %s: %s and summary.json." % (out, files))
     return 0
 
