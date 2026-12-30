@@ -10,7 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, python: "3.10", extras: "exact,test"}
+          - {os: ubuntu-latest, python: "3.10", extras: "exact,test", pytest_args: "--all-seeds"}
+          - {os: macos-latest, python: "3.13", extras: "exact,test"}
           - {os: windows-latest, python: "3.13", extras: "exact,test"}
           - {os: ubuntu-latest, python: "3.13", extras: "test"}
     runs-on: ${{ matrix.os }}
@@ -20,4 +21,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install ".[${{ matrix.extras }}]"
-      - run: python -m pytest
+      - run: python -m pytest ${{ matrix.pytest_args }}
