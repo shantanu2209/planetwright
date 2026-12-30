@@ -110,6 +110,7 @@ below sea level. The highest cells are averages over about 120 km, so there are 
 
 On one computer with the same versions of Python's libraries, a seed always gives the same planet, to the last bit. On
 another kind of computer with the same versions, heights differ by less than a metre.
+See [measurements on different computers](docs/COMPUTERS.md) for height differences, running times and memory use.
 
 Other versions of SciPy can give a **different** planet for some seeds: 7 of the 20 test seeds did between SciPy 1.15.3
 and 1.18.1. A few cells on plate edges can go to either of two plates, SciPy's solver picks one, and its choice has
