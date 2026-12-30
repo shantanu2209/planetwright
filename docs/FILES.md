@@ -63,6 +63,7 @@ Each row describes a scalar unless marked as an object. Dots indicate nested fie
 | `sea_floor_made_km2_per_yr` | New sea floor at opening boundaries in km²/year |
 | `plates` | Count of plates with positive area |
 | `plates_larger_than_1_sr` | Count covering more than one steradian each |
+| `optional_files` | Object mapping each optional output filename to its SHA-256 checksum in hexadecimal. Present only when optional files were written. A later build uses it to remove stale outputs only if they are unchanged. |
 | `height_map.black_is_m` | Elevation in metres at sample 0 in height.png |
 | `height_map.white_is_m` | Elevation in metres at sample 65535 in height.png |
 | `seafloor_age_map.oldest_myr` | Blue end of the age scale in millions of years, zero if no age exists |
