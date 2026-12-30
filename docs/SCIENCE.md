@@ -47,8 +47,13 @@ solved by SciPy's HiGHS. Plate edges on a mesh are zigzags, so rates are average
 
 | Setting | Label | Source |
 |---|---|---|
-| Widths of mountain belts | Tuned | so that belts cover the share of the planet that Earth's do in CRUST1.0 |
-| Everything else | Chosen | Earth-like: crust to about 70 km where continents collide, trenches 2.5 km below the floor beside them |
+| `collision.width_m` (about 714 km) and `andean.width_m` (about 535 km) | Tuned | Set to match the share of Earth covered by mountain belts in CRUST1.0 (Laske and others 2013). |
+| `closing_for_ceiling_m_per_yr` (0.05 m/yr) | Chosen | Closing speed at which the belt, arc or trench reaches full strength. |
+| `collision.ceiling_m` (30 km) and `andean.ceiling_m` (25 km) | Chosen | Maximum gains in crustal thickness, so two colliding continents can have crust about 70 km thick. |
+| `saturation_m` (90 km) | Chosen | Thick crust gains less as it approaches this thickness. |
+| `arc.width_m` (150 km), `arc.thickness_m` (22 km) and `arc.least_gain_m` (3 km) | Chosen | The arc tapers from its peak thickness. Oceanic crust must gain at least 3 km to count as arc crust. |
+| `trench.width_m` (60 km) and `trench.depth_m` (2.5 km) | Chosen | The depression falls to about 37% of its initial depth over one width. |
+| `rift.half_width_m` (100 km) and `rift.thickness_m` (25 km) | Chosen | Thinning tapers from the centre of the rift to either edge. |
 
 ## 5. Heights of continents (`columns`, `margins`, `relief`)
 
