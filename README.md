@@ -70,6 +70,8 @@ change, say `wet.json`:
 and run `planetwright 7 --settings wet.json`. The rules expect plates that move and a sea that covers its floor. A
 planet that breaks them, such as one with half of Earth's water, is refused with a reason.
 
+See [SETTINGS.md](docs/SETTINGS.md) for five tried settings files, pictures, and the results of building each with three seeds.
+
 ## Use it from Python
 
 ```python

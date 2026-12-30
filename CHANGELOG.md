@@ -12,6 +12,8 @@
 
 ### Building and viewing planets
 
+- Try five reproducible example worlds from [the settings gallery](docs/SETTINGS.md).
+
 - Build a range of seeds with `--end-seed`. The last seed is included. [#13](https://github.com/shantanu2209/planetwright/pull/13)
 - Catch incompatible settings before building the mesh and get clearer limits for numeric settings. [#12](https://github.com/shantanu2209/planetwright/pull/12), [#33](https://github.com/shantanu2209/planetwright/pull/33)
 - Follow the coastline in a mapping program with `--coasts`, which writes GeoJSON. [#10](https://github.com/shantanu2209/planetwright/pull/10)

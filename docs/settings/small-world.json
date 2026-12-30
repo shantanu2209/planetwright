@@ -1,0 +1,6 @@
+{
+  "planet": {
+    "radius_m": 5000000.0,
+    "ocean_volume_m3": 8.2e+17
+  }
+}

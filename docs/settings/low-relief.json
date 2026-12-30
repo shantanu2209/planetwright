@@ -1,0 +1,13 @@
+{
+  "belts": {
+    "collision": {
+      "ceiling_m": 10000
+    },
+    "andean": {
+      "ceiling_m": 10000
+    }
+  },
+  "relief": {
+    "scale": 0.25
+  }
+}
