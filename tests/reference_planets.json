@@ -3,6 +3,7 @@
  "planets": {
   "414074": {
    "digest": "14eb476971c9ae88e9d45eb9f4ffc7507b049a920a72639ca8a777c44438af93",
+   "plate_digest": "ad69fbb1e53663152c2474d6e335b397c871e76c3eda83e0cd9583ead5f98d17",
    "sea_level_m": 215.568,
    "land_share": 0.200168,
    "heights_m": [
@@ -19,6 +20,7 @@
   },
   "415716": {
    "digest": "d9ebfaefaae42c764fbd2b23a925ff600b8842bc208a5db3ffe13c8d789d6580",
+   "plate_digest": "f4f298234651d83ae74ae6b7fe809dc6f9f94c607d02cf4bf429188976e06dd8",
    "sea_level_m": 19.519,
    "land_share": 0.268098,
    "heights_m": [
@@ -35,6 +37,7 @@
   },
   "420424": {
    "digest": "3ac745d34ac65464632b2ebbc18113f8d0a5d80922ec8f4c362849597e95ace8",
+   "plate_digest": "04dc03d39ea5808e4e5fb428771da8a921558efa3cb268f38db2b570505c6e97",
    "sea_level_m": -2.361,
    "land_share": 0.276027,
    "heights_m": [
@@ -51,6 +54,7 @@
   },
   "424658": {
    "digest": "ac445095d6fc926080be7e3b4d10b2f53b43961d5b6a750182bdacd25e0af1f9",
+   "plate_digest": "815363857224acd9923b05a7f6bc0c9afeebd36d0b139109ee66b0f452fde485",
    "sea_level_m": 60.52,
    "land_share": 0.256362,
    "heights_m": [
@@ -67,6 +71,7 @@
   },
   "430020": {
    "digest": "bf00a0d2d515305374aae9b1f779451f26fc783ed6fff92586476b93c2a5a27d",
+   "plate_digest": "84dfd3ced23797fc5378e2817732cdb8a03aa13ac1912e893cdb7025bd2a89c0",
    "sea_level_m": -151.285,
    "land_share": 0.27202,
    "heights_m": [
@@ -83,6 +88,7 @@
   },
   "432630": {
    "digest": "32c00240e1a7491d87120a5c6fd8e862692fe279fd48d5cb6453b8adf39dd4c5",
+   "plate_digest": "b33124b9772804643cd7bd2b3f8444230a3895b32e85c8989a4740d8f8c110a1",
    "sea_level_m": -185.482,
    "land_share": 0.29177,
    "heights_m": [
@@ -99,6 +105,7 @@
   },
   "433950": {
    "digest": "607505cf5efcb18227fd65b2cff3ebf1ba277b1b0b9bfae8d3531458c881809c",
+   "plate_digest": "5d7fb117844f37e7dfc86f22fac9e91c6cb913a46a03ee277725c5c7319a1781",
    "sea_level_m": 2.676,
    "land_share": 0.274158,
    "heights_m": [
@@ -115,6 +122,7 @@
   },
   "437191": {
    "digest": "21a5c6e65a82d90948307a7e0d80b82e0e48142feae770d7c3d7d0a306e6d885",
+   "plate_digest": "a95d5f7ef10f9eaff7eb8148ce9157997907541b20ad763611e113b4302f1bb6",
    "sea_level_m": 19.403,
    "land_share": 0.256636,
    "heights_m": [
@@ -131,6 +139,7 @@
   },
   "438103": {
    "digest": "7ba2ddfb3cb403d2bb78c133e70b928f8225c02ab72baebeeb8b21a6d777c170",
+   "plate_digest": "0e7ed178eda0177ce61de4c779f23d936ef8a1e5bdaead42f8bff24ed2de9732",
    "sea_level_m": 180.264,
    "land_share": 0.209129,
    "heights_m": [
@@ -147,6 +156,7 @@
   },
   "443356": {
    "digest": "ef7dd32dfe443bd32405c0b9ef4a96d9c63342efdc972720ec656438bb93751a",
+   "plate_digest": "57749e7cbb417898e6c266839beeba837ddbf59c301f9af70cd6eea1cf9673ec",
    "sea_level_m": 55.883,
    "land_share": 0.2714,
    "heights_m": [
@@ -163,6 +173,7 @@
   },
   "451073": {
    "digest": "201d8f19f2475e595df21c6f62a63c5c7ac37e049ef15044e6a81dbedc1a7442",
+   "plate_digest": "940337e755db70aa55558d0533b3e3643f7b4f11e424d822368c836a176e11e6",
    "sea_level_m": -112.297,
    "land_share": 0.273766,
    "heights_m": [
@@ -179,6 +190,7 @@
   },
   "452888": {
    "digest": "a09333211c7327691ffc2e9d0beea4f358eac315871a15e8cbd49a28b9c42290",
+   "plate_digest": "7f06c368f05ed715db42b676b46c87c3880907cf0462e5f3fdcc52cbf263d063",
    "sea_level_m": 250.38,
    "land_share": 0.172859,
    "heights_m": [
@@ -195,6 +207,7 @@
   },
   "459528": {
    "digest": "ed6a8f3f9a39c08aa27a95e0680942b3b8ffc6d34c9c8450f061227c8f5bd2cf",
+   "plate_digest": "76c3b0f08a8a8df826f1e72929f4dfbc4c64b3c94c3e84ce71814f2b8b80435e",
    "sea_level_m": -69.825,
    "land_share": 0.27929,
    "heights_m": [
@@ -211,6 +224,7 @@
   },
   "459786": {
    "digest": "a926185c09830f7d8f0992116b896cd37e1cf04868c303a7696b6105f51941c6",
+   "plate_digest": "3bba375d91a68b3e01acb61cdc6678b2dbfa650ac924f20ad48afa59446fb2ea",
    "sea_level_m": -55.582,
    "land_share": 0.271659,
    "heights_m": [
@@ -227,6 +241,7 @@
   },
   "463710": {
    "digest": "edc91cad35aa051ca18098f181acb642e0ea8ab5980b95259338e9f081bccad9",
+   "plate_digest": "8d717d03c80d7b3bfc68a13702e69e0115b1d663ff6917ce45ccc3a5caaa3da0",
    "sea_level_m": -141.618,
    "land_share": 0.288106,
    "heights_m": [
@@ -243,6 +258,7 @@
   },
   "476197": {
    "digest": "b40c4930984412a8a69538b02231c8a7c216a2f3ad77fe81ec4d4824994b78c4",
+   "plate_digest": "a5c6fafcc7df5da01cb0083e62c8241b5fc982963bb134f602fd3ce31c482ca6",
    "sea_level_m": 117.145,
    "land_share": 0.240789,
    "heights_m": [
@@ -259,6 +275,7 @@
   },
   "476448": {
    "digest": "1aa8f84d53c5854d761f916d95213c35f844c7d2741dda90e2a51fbad27f9455",
+   "plate_digest": "649877f216cca8bdb93de224d6a027e5689f6182e49824bd651434dbf5b3b5a0",
    "sea_level_m": 100.959,
    "land_share": 0.264728,
    "heights_m": [
@@ -275,6 +292,7 @@
   },
   "486805": {
    "digest": "b24bb15db20e7cf3d7627b536c06ceaf52e32e2e399086b2078c7aa1a5b8cf9d",
+   "plate_digest": "81515025cdcfb4da18239369029a49c24d86294849da0c958fe22fefcd23dda5",
    "sea_level_m": 8.483,
    "land_share": 0.25802,
    "heights_m": [
@@ -291,6 +309,7 @@
   },
   "494199": {
    "digest": "657be2bb3fb859172857453316f2756801f1aca035e961ef50102412d574631a",
+   "plate_digest": "c0d934c36097027ef51c23b81831a02ad5b0639b501f1045e7da2985ad1cbedd",
    "sea_level_m": -179.424,
    "land_share": 0.281047,
    "heights_m": [
@@ -307,6 +326,7 @@
   },
   "495900": {
    "digest": "eddaac0e920b1aa08a2670bb33de64a2ef40a4f4ac694dd05ca07bb48926e130",
+   "plate_digest": "bee7c26ae2d1ac7b92bad9b53ef796218b4b1660b99aa4d52e5bed291755267d",
    "sea_level_m": 72.947,
    "land_share": 0.266365,
    "heights_m": [

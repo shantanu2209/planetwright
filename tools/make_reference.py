@@ -6,6 +6,7 @@ Run it with the exact versions from `python -m pip install -e ".[exact,test]"` o
     python tools/make_reference.py --list    # only list the planets that moved; write nothing
 """
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -24,7 +25,8 @@ def planet(seed: str) -> dict:
     from planetwright import build_planet
     p, summary = build_planet(int(seed)), None
     summary = p.summary()
-    return {"digest": p.digest(), "sea_level_m": round(float(p.sea_level_m), 3),
+    plate_digest = hashlib.sha256(p.plate.astype("<i8", copy=False).tobytes()).hexdigest()
+    return {"digest": p.digest(), "plate_digest": plate_digest, "sea_level_m": round(float(p.sea_level_m), 3),
             "land_share": round(float(summary["land_share"]), 6),
             "heights_m": [round(float(h), 3) for h in summary["heights_by_share_of_the_surface_m"].values()]}
 
@@ -36,6 +38,8 @@ def moved(before: dict, after: dict) -> str | None:
     parts = []
     if before.get("digest") != after["digest"]:
         parts.append("digest changed")
+    if "plate_digest" in before and before["plate_digest"] != after["plate_digest"]:
+        parts.append("plate layout changed")
     if before.get("sea_level_m") != after["sea_level_m"]:
         parts.append(f"sea level {after['sea_level_m'] - before.get('sea_level_m', 0.0):+.3f} m")
     if before.get("land_share") != after["land_share"]:
@@ -43,7 +47,7 @@ def moved(before: dict, after: dict) -> str | None:
     old_heights = before.get("heights_m") or []
     if old_heights != after["heights_m"] and len(old_heights) == len(after["heights_m"]):
         parts.append(f"heights up to {max(abs(h - o) for h, o in zip(after['heights_m'], old_heights)):.3f} m")
-    return ", ".join(parts)
+    return ", ".join(parts) or None
 
 
 def main(argv: list[str] | None = None) -> int:

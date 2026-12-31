@@ -1,8 +1,9 @@
 """Compare planets with the reference made by tools/make_reference.py.
 
-The digests match to the last bit on the kind of computer the reference was made on. Elsewhere the last digits of a sine
-or a logarithm can differ, so there the planets are compared by their heights, to a metre.
+Plate IDs must match exactly on every machine. The last digits of a sine or a logarithm can differ,
+so if the whole planet's digest differs we compare the heights to a metre.
 """
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,6 +20,8 @@ def test_reference_planet(seed, request):
     if seed not in QUICK and not request.config.getoption("--all-seeds"):
         pytest.skip("run with --all-seeds")
     planet, wanted = build_planet(int(seed)), PLANETS[seed]
+    # Use the same byte order and integer width on every machine.
+    assert hashlib.sha256(planet.plate.astype("<i8", copy=False).tobytes()).hexdigest() == wanted["plate_digest"]
     if planet.digest() == wanted["digest"]:
         return
     summary = planet.summary()
