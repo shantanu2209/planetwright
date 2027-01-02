@@ -12,6 +12,8 @@ Earth, some numbers are tuned so that planets come out Earth-like, and [docs/SCI
 
 ## Try it
 
+New to Python on Windows? Follow the [First Steps guide](docs/FIRST_STEPS.md).
+
 You need Python 3.10 or later. Download this repository (the green **Code** button, then **Download ZIP**), unpack it,
 and in a terminal in its folder run:
 
