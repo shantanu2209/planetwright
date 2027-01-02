@@ -15,6 +15,8 @@
 
 ### Building and viewing planets
 
+- Tell the ocean from low ground below sea level inland, report inland patches in `summary.json`, and colour them ochre-olive on maps. [#68](https://github.com/shantanu2209/planetwright/issues/68)
+
 - Try five reproducible example worlds from [the settings gallery](docs/SETTINGS.md).
 
 - Build a range of seeds with `--end-seed`. The last seed is included. [#13](https://github.com/shantanu2209/planetwright/pull/13)

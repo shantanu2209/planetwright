@@ -24,7 +24,7 @@ About ten seconds later there is a folder `planet-7` with:
 
 | File | What it holds |
 |---|---|
-| `map.png` | a map of the whole planet |
+| `map.png` | a map of the whole planet (blue is the ocean; muted ochre-olive is low ground below sea level cut off inland) |
 | `globe.png` | the planet from space |
 | `seafloor-age.png` | sea-floor age: red (0 Myr) to blue (oldest on the planet, recorded as `seafloor_age_map.oldest_myr` in `summary.json`); grey where no age exists |
 | `height.png` | a 16-bit grey height map for other programs; `summary.json` says which heights black and white stand for |
@@ -109,8 +109,8 @@ beforehand:
 That is a fair test of the middle planet and not of each one: single planets differ from Earth by more. Several
 settings were tuned to Earth on other seeds first, so it does not show that the rules are right.
 
-**What it does not do yet:** rivers, erosion, climate, ice, or any history. Seas inside continents are low ground
-below sea level. The highest cells are averages over about 120 km, so there are no single peaks.
+**What it does not do yet:** rivers, erosion, climate, ice, or any history. Low ground below sea level inland
+is shown in muted ochre-olive rather than ocean blue. The highest cells are averages over about 120 km, so there are no single peaks.
 
 ## The same number, the same planet
 
