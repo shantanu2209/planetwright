@@ -1,12 +1,15 @@
 """Pictures and height maps of a finished planet, as PNG files. Colours show height alone: there is no climate yet."""
 from __future__ import annotations
 
+import math
 import struct
 import zlib
 
 import numpy as np
 from scipy.io import netcdf_file
 from scipy.spatial import cKDTree
+
+from . import __version__
 
 # height above the sea in m, then red, green and blue
 _COLOURS = np.array([(-11000, 8, 20, 48), (-6000, 14, 40, 84), (-4500, 24, 66, 120), (-3000, 44, 98, 156), (-1000, 84, 146, 190),
@@ -49,6 +52,34 @@ def globe_directions(size: int, longitude: float = 0.0, latitude: float = 20.0) 
 
 
 def sample(planet, directions, values=None) -> np.ndarray:
+    """A quantity of the planet, its elevation unless another is given, blended between the three nearest cells."""
+    values = planet.elevation_m if values is None else values
+    flat = directions.reshape(-1, 3)
+    seen = np.isfinite(flat[:, 0])
+    distance, cell = cKDTree(planet.mesh.points).query(flat[seen], k=3)
+    weight = 1.0/np.maximum(distance, 1e-9)**2
+    out = np.full(len(flat), np.nan)
+    out[seen] = (values[cell]*weight).sum(axis=1)/weight.sum(axis=1)
+    return out.reshape(directions.shape[:-1])
+
+
+def nearest(planet, directions, values) -> np.ndarray:
+    """A quantity of the planet taken from the single nearest cell (no blending)."""
+    flat = directions.reshape(-1, 3)
+    seen = np.isfinite(flat[:, 0])
+    _, cell = cKDTree(planet.mesh.points).query(flat[seen], k=1)
+    fill = np.nan if np.issubdtype(values.dtype, np.floating) else 0
+    out = np.full(len(flat), fill, dtype=values.dtype)
+    out[seen] = values[cell]
+    return out.reshape(directions.shape[:-1])
+
+
+def grid_directions(width: int, height: int) -> np.ndarray:
+    """Directions on a regular longitude/latitude grid of arbitrary width and height."""
+    lon = (np.arange(width) + 0.5) / width * 2.0 * np.pi - np.pi
+    lat = np.pi / 2.0 - (np.arange(height) + 0.5) / height * np.pi
+    lon, lat = np.meshgrid(lon, lat)
+    return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], axis=-1)
     """A quantity of the planet, its elevation unless another is given, blended between the three nearest cells."""
     values = planet.elevation_m if values is None else values
     flat = directions.reshape(-1, 3)
@@ -134,19 +165,28 @@ def write_pgm(path, pixels) -> None:
         out.write(pixels.astype(">u2", copy=False).tobytes())
 
 
-def write_netcdf(path, planet, width: int = 360) -> None:
-    """Write elevation on a regular longitude/latitude grid as a NetCDF-3 file."""
-    if width < 2:
-        raise ValueError("a NetCDF grid needs width >= 2")
-    height = width // 2
+def write_netcdf(path, planet, step_deg: float = 1.0) -> None:
+    """Write elevation, land/sea, crust kind, plate, and sea-floor age on a lon/lat grid as NetCDF-3 (CF-1.8)."""
+    if not math.isfinite(step_deg) or step_deg <= 0 or step_deg > 90:
+        raise ValueError("NetCDF grid step in degrees must be > 0 and <= 90")
+    width = max(2, int(round(360.0 / step_deg)))
+    height = max(1, int(round(180.0 / step_deg)))
     lon = (np.arange(width) + 0.5) / width * 360.0 - 180.0
     lat = 90.0 - (np.arange(height) + 0.5) / height * 180.0
-    elevation = sample(planet, map_directions(width)).astype(np.float32)
+    directions = grid_directions(width, height)
+    elevation = sample(planet, directions).astype(np.float32)
+    land = (elevation > 0.0).astype(np.int8)
+    crust_kind = nearest(planet, directions, planet.kind).astype(np.int8)
+    plate = nearest(planet, directions, planet.plate).astype(np.int32)
+    seafloor_age = nearest(planet, directions, planet.age_myr).astype(np.float32)
     with netcdf_file(path, "w") as ds:
         ds.Conventions = "CF-1.8"
-        ds.title = "planetwright height grid"
+        ds.title = "planetwright planet grid"
         ds.source = "planetwright"
         ds.planet_radius_m = float(planet.mesh.radius_m)
+        seed_val = int(planet.seed)
+        ds.seed = seed_val if -2147483648 <= seed_val <= 2147483647 else str(seed_val)
+        ds.version = __version__
 
         ds.createDimension("lat", height)
         ds.createDimension("lon", width)
@@ -168,6 +208,31 @@ def write_netcdf(path, planet, width: int = 360) -> None:
         elev_var.standard_name = "surface_altitude"
         elev_var.long_name = "Height above sea level"
         elev_var[:] = elevation
+
+        land_var = ds.createVariable("land", "b", ("lat", "lon"))
+        land_var.units = "1"
+        land_var.long_name = "Land or sea (0 = sea, 1 = land)"
+        land_var.flag_values = np.array([0, 1], dtype=np.int8)
+        land_var.flag_meanings = "sea land"
+        land_var[:] = land
+
+        kind_var = ds.createVariable("crust_kind", "b", ("lat", "lon"))
+        kind_var.units = "1"
+        kind_var.long_name = "Kind of crust from nearest cell (0 = oceanic, 1 = continental, 2 = island arc)"
+        kind_var.flag_values = np.array([0, 1, 2], dtype=np.int8)
+        kind_var.flag_meanings = "oceanic continental island_arc"
+        kind_var[:] = crust_kind
+
+        plate_var = ds.createVariable("plate", "i", ("lat", "lon"))
+        plate_var.units = "1"
+        plate_var.long_name = "Tectonic plate index from nearest cell"
+        plate_var[:] = plate
+
+        age_var = ds.createVariable("seafloor_age", "f", ("lat", "lon"))
+        age_var.units = "Myr"
+        age_var.long_name = "Age of the sea floor from nearest cell (NaN on continental or island arc crust)"
+        age_var._FillValue = np.float32(np.nan)
+        age_var[:] = seafloor_age
 
 
 # Chosen for contrast with the terrain: closing, sliding and opening.

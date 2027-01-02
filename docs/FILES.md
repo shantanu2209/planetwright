@@ -55,6 +55,11 @@ Each row describes a scalar unless marked as an object. Dots indicate nested fie
 | `level` | Mesh subdivision level |
 | `version` | Planetwright software version string |
 | `digest` | Hexadecimal fingerprint of the planet data for exact comparisons |
+| `runtime.python` | Python version that built the planet |
+| `runtime.numpy` | NumPy version |
+| `runtime.scipy` | SciPy version |
+| `runtime.system` | Kind of system, such as Linux, Windows or Darwin (a Mac) |
+| `settings_changes` | Object with the settings that differ from the defaults, in the same groups as the settings file. Empty when none do. |
 | `land_share` | Fraction of surface area strictly above sea level, from 0 to 1 |
 | `highest_m` | Maximum elevation in metres above sea level |
 | `deepest_m` | Minimum elevation in metres, negative below sea level |

@@ -43,6 +43,8 @@ resumes on the other side. Changing `--width` only changes the pictures. Use `--
 To add a plate boundary map, an equal-area map and a 16-bit height file, use
 `planetwright 7 --plates --sinusoidal --pgm`. These write `plates.png`, `sinusoidal.png` and `height.pgm`; see
 [PLATE_MAP.md](docs/PLATE_MAP.md), [SINUSOIDAL.md](docs/SINUSOIDAL.md) and [PGM.md](docs/PGM.md).
+To export elevation, land/sea, crust kind, plate, and sea-floor age on a CF-1.8 longitude/latitude grid,
+add `--netcdf 1.0` (cell size in degrees) to write `planet.nc`.
 Set the centre of the globe with `--longitude 45 --latitude -20` for 45° east and 20° south.
 Latitude must be between −90 and 90. The default view is 0° east and 20° north.
 
@@ -115,8 +117,11 @@ below sea level. The highest cells are averages over about 120 km, so there are 
 ## The same number, the same planet
 
 On one computer with the same versions of Python's libraries, a seed always gives the same planet, to the last bit. On
-another kind of computer with the same versions, heights differ by less than a metre.
-See [measurements on different computers](docs/COMPUTERS.md) for height differences, running times and memory use.
+another kind of computer with the same versions, the plates stay the same, and sea level and the spread of heights
+differ by less than a metre. A few single cells can differ by much more, by over a kilometre in one test: where two
+places are almost equally near, the last digit of a number decides which of them a cell follows.
+See [measurements on different computers](docs/COMPUTERS.md) for these differences in the spread of heights, running
+times and memory use.
 
 Version 0.2.0 changes which plate gets a cell when several layouts fit equally well. This moves 8 of the 20
 reference planets compared with 0.1.0. All 20 now have the same plate layout with SciPy 1.15.3 and 1.18.1.
@@ -126,7 +131,8 @@ For the library versions used to make the reference planets, install:
 python -m pip install ".[exact]"
 ```
 
-That works on Python 3.10 to 3.13.
+The pinned versions in `.[exact]` work on Python 3.10 to 3.13. The test workflow also tries Python 3.14 and 3.15
+with `.[test]` and the newest NumPy and SciPy available for each version.
 
 ## Taking part
 

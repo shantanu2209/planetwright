@@ -149,7 +149,6 @@ def test_command_explicit_range_parent(tmp_path):
     same = tmp_path / "same"
     assert main(["7", "--end-seed", "7", "--out", str(same), "--level", "3", "--width", "32"]) == 0
     assert (same / "summary.json").exists()
-
 def test_optional_maps_and_globe(tmp_path):
     args = ["8", "--level", "3", "--width", "64", "--out", str(tmp_path)]
     assert main(args) == 0
@@ -198,6 +197,76 @@ def test_reject_file_before_build(tmp_path, monkeypatch, capsys):
     error = capsys.readouterr().err.splitlines()
     assert len(error) == 1 and str(out) in error[0]
     assert out.read_text() == "keep"
+
+
+def test_refuse_folder_that_cannot_be_made(tmp_path, monkeypatch, capsys):
+    from planetwright import cli
+
+    out = tmp_path / "blocked" / "out"
+
+    def deny(self, *args, **kwargs):
+        raise PermissionError(13, "Permission denied", str(self))
+
+    monkeypatch.setattr(cli.Path, "mkdir", deny)
+    monkeypatch.setattr(cli, "build_planet", lambda *args: pytest.fail("started build"))
+    assert main(["8", "--level", "4", "--out", str(out)]) == 2
+    error = capsys.readouterr().err.splitlines()
+    assert len(error) == 1 and str(out) in error[0]
+    assert not out.exists()
+
+
+def test_refuse_folder_that_cannot_be_written_to(tmp_path, monkeypatch, capsys):
+    from planetwright import cli
+
+    out = tmp_path / "readonly"
+    out.mkdir()
+    original_write_text = cli.Path.write_text
+
+    def deny(self, *args, **kwargs):
+        if self.parent == out:
+            raise PermissionError(13, "Permission denied", str(self))
+        return original_write_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(cli.Path, "write_text", deny)
+    monkeypatch.setattr(cli, "build_planet", lambda *args: pytest.fail("started build"))
+    assert main(["8", "--level", "4", "--out", str(out)]) == 2
+    error = capsys.readouterr().err.splitlines()
+    assert len(error) == 1 and str(out) in error[0]
+
+
+def test_write_failure_names_the_file(tmp_path, monkeypatch, capsys):
+    from planetwright import render
+
+    original = render.write_png
+
+    def fail(path, pixels):
+        if path.name == "globe.png":
+            raise OSError(28, "No space left on device")
+        return original(path, pixels)
+
+    monkeypatch.setattr(render, "write_png", fail)
+    out = tmp_path / "fulldisk"
+    assert main(["8", "--level", "3", "--width", "32", "--out", str(out)]) == 2
+    error = capsys.readouterr().err.splitlines()
+    assert len(error) == 1 and str(out / "globe.png") in error[0]
+
+
+def test_seed_range_keeps_finished_planets_when_write_fails(tmp_path, monkeypatch, capsys):
+    from planetwright import render
+
+    original = render.write_png
+
+    def fail(path, pixels):
+        if path.parent.name == "planet-8":
+            raise OSError(28, "No space left on device")
+        return original(path, pixels)
+
+    monkeypatch.setattr(render, "write_png", fail)
+    out = tmp_path / "planets"
+    assert main(["7", "--end-seed", "8", "--level", "3", "--width", "32", "--out", str(out)]) == 2
+    assert (out / "planet-7" / "summary.json").exists()
+    error = capsys.readouterr().err.splitlines()
+    assert len(error) == 1 and str(out / "planet-8" / "map.png") in error[0]
 
 
 def test_default_summary_has_no_overrides(tmp_path):
