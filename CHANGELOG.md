@@ -12,6 +12,8 @@
 
 ### Building and viewing planets
 
+- Show coordinates under the pointer and support wheel, pinch and keyboard zoom in the offline globe.
+
 - Try five reproducible example worlds from [the settings gallery](docs/SETTINGS.md).
 
 - Build a range of seeds with `--end-seed`. The last seed is included. [#13](https://github.com/shantanu2209/planetwright/pull/13)

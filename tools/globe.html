@@ -15,7 +15,7 @@
 <h1>Planetwright globe</h1>
 <label>Open map.png <input type="file" accept="image/png"></label>
 <p role="status">Choose a longitude and latitude map from your planet folder.</p>
-<canvas width="512" height="512" tabindex="0" aria-label="Globe. Drag or use arrow keys to rotate."></canvas>
+<canvas width="512" height="512" tabindex="0" aria-label="Globe. Drag or use arrow keys to rotate. Use plus and minus to zoom."></canvas>
 <button type="button">Reset view</button>
 <script>
   const canvas = document.querySelector("canvas");
@@ -24,16 +24,17 @@
   const size = canvas.width;
   const frame = ctx.createImageData(size, size);
   const radians = Math.PI / 180;
-  let map, longitude = 0, latitude = 20;
+  let map, longitude = 0, latitude = 20, zoom = 1;
 
   function draw() {
     if (!map) return;
+    frame.data.fill(0);
     const c = Math.cos(latitude * radians), s = Math.sin(latitude * radians);
     // Invert the orthographic projection used by globe_directions in render.py.
     for (let j = 0; j < size; j++) {
-      const y = 1 - (2 * j + 1) / size;
+      const y = (1 - (2 * j + 1) / size) / zoom;
       for (let i = 0; i < size; i++) {
-        const x = (2 * i + 1) / size - 1;
+        const x = ((2 * i + 1) / size - 1) / zoom;
         const depth = 1 - x*x - y*y;
         if (depth < 0) continue;
         const z = Math.sqrt(depth);
@@ -47,7 +48,7 @@
       }
     }
     ctx.putImageData(frame, 0, 0);
-    statusLine.textContent = "Drag or use arrow keys · Longitude " + Math.round(longitude)
+    statusLine.textContent = "Drag or use arrow keys · Centre longitude " + Math.round(longitude)
       + "° · Latitude " + Math.round(latitude) + "°";
   }
 
@@ -75,23 +76,83 @@
     latitude = Math.max(-90, Math.min(90, latitude + dy));
     draw();
   }
-  let last;
+  function showPlace(event) {
+    if (!map) return;
+    const rect = canvas.getBoundingClientRect();
+    const i = Math.floor((event.clientX - rect.left) * size / rect.width);
+    const j = Math.floor((event.clientY - rect.top) * size / rect.height);
+    const x = ((2 * i + 1) / size - 1) / zoom;
+    const y = (1 - (2 * j + 1) / size) / zoom;
+    const depth = 1 - x*x - y*y;
+    if (i < 0 || i >= size || j < 0 || j >= size || depth < 0) {
+      statusLine.textContent = "Point at the globe to see its coordinates.";
+      return;
+    }
+    const z = Math.sqrt(depth);
+    const c = Math.cos(latitude * radians), s = Math.sin(latitude * radians);
+    const lon = longitude + Math.atan2(x, z*c - y*s) / radians;
+    const lat = Math.asin(Math.max(-1, Math.min(1, y*c + z*s))) / radians;
+    const normalized = ((lon % 360) + 540) % 360 - 180;
+    statusLine.textContent = "Longitude " + normalized.toFixed(1)
+      + "° · Latitude " + lat.toFixed(1) + "°";
+  }
+
+  function changeZoom(factor) {
+    zoom = Math.max(1, Math.min(4, zoom * factor));
+    draw();
+  }
+
+  const pointers = new Map();
+  function distance() {
+    const [a, b] = pointers.values();
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  }
+
   canvas.onpointerdown = event => {
     canvas.setPointerCapture(event.pointerId);
-    last = event;
+    pointers.set(event.pointerId, event);
+    if (pointers.size === 1) showPlace(event);
   };
+
   canvas.onpointermove = event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return;
-    const scale = 180 / canvas.clientWidth;
-    turn((last.clientX - event.clientX) * scale, (event.clientY - last.clientY) * scale);
-    last = event;
+    if (pointers.has(event.pointerId)) {
+      const last = pointers.get(event.pointerId);
+      const before = pointers.size === 2 ? distance() : 0;
+      pointers.set(event.pointerId, event);
+      if (pointers.size === 2 && before > 0) {
+        changeZoom(distance() / before);
+        return;
+      }
+      if (pointers.size === 1) {
+        const scale = 180 / (canvas.clientWidth * zoom);
+        turn((last.clientX - event.clientX) * scale,
+          (event.clientY - last.clientY) * scale);
+      }
+    }
+    if (pointers.size < 2) showPlace(event);
   };
+
+  canvas.onpointerup = canvas.onpointercancel =
+    canvas.onlostpointercapture = event => pointers.delete(event.pointerId);
+
+  canvas.addEventListener("wheel", event => {
+    if (!map) return;
+    event.preventDefault();
+    changeZoom(event.deltaY < 0 ? 1.1 : 1 / 1.1);
+    showPlace(event);
+  }, { passive: false });
+
   canvas.onkeydown = event => {
+    if (["+", "=", "-"].includes(event.key)) {
+      event.preventDefault();
+      changeZoom(event.key === "-" ? 1 / 1.1 : 1.1);
+      return;
+    }
     const movement = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
     if (!movement[event.key]) return;
     event.preventDefault();
     turn(...movement[event.key]);
   };
-  document.querySelector("button").onclick = () => { longitude = 0; latitude = 20; draw(); };
+  document.querySelector("button").onclick = () => { longitude = 0; latitude = 20; zoom = 1; draw(); };
 </script>
 </html>
