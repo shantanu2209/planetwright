@@ -29,6 +29,8 @@ About ten seconds later there is a folder `planet-7` with:
 | `planet.npz` | every number, for Python |
 | `summary.json` | land share, highest and deepest points, plate count and more |
 
+See [Reading a planet](docs/FILES.md) for field names, units and cell coordinates.
+
 Change the number for another planet. `planetwright 7 --level 7` gives the same planet in finer detail, and
 `planetwright --help` lists the rest.
 
