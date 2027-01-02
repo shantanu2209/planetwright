@@ -115,8 +115,11 @@ below sea level. The highest cells are averages over about 120 km, so there are 
 ## The same number, the same planet
 
 On one computer with the same versions of Python's libraries, a seed always gives the same planet, to the last bit. On
-another kind of computer with the same versions, heights differ by less than a metre.
-See [measurements on different computers](docs/COMPUTERS.md) for height differences, running times and memory use.
+another kind of computer with the same versions, the plates stay the same, and sea level and the spread of heights
+differ by less than a metre. A few single cells can differ by much more, by over a kilometre in one test: where two
+places are almost equally near, the last digit of a number decides which of them a cell follows.
+See [measurements on different computers](docs/COMPUTERS.md) for these differences in the spread of heights, running
+times and memory use.
 
 Version 0.2.0 changes which plate gets a cell when several layouts fit equally well. This moves 8 of the 20
 reference planets compared with 0.1.0. All 20 now have the same plate layout with SciPy 1.15.3 and 1.18.1.
