@@ -43,6 +43,7 @@ resumes on the other side. Changing `--width` only changes the pictures. Use `--
 To add a plate boundary map, an equal-area map and a 16-bit height file, use
 `planetwright 7 --plates --sinusoidal --pgm`. These write `plates.png`, `sinusoidal.png` and `height.pgm`; see
 [PLATE_MAP.md](docs/PLATE_MAP.md), [SINUSOIDAL.md](docs/SINUSOIDAL.md) and [PGM.md](docs/PGM.md).
+Add `--lines` to draw longitude and latitude lines on `map.png`, `globe.png` and `sinusoidal.png`; it leaves height data unchanged.
 Set the centre of the globe with `--longitude 45 --latitude -20` for 45° east and 20° south.
 Latitude must be between −90 and 90. The default view is 0° east and 20° north.
 

@@ -48,6 +48,29 @@ def test_globe_has_a_white_surround(planet):
     assert (globe[0, 0] == 255).all() and not (globe[32, 32] == 255).all()
 
 
+@pytest.mark.parametrize("directions", [
+    render.map_directions(360),
+    render.globe_directions(360, longitude=0, latitude=0),
+    render.sinusoidal_directions(360),
+])
+def test_coordinate_lines_follow_zero_degrees(directions):
+    pixels = np.full((*directions.shape[:2], 3), 100, dtype=np.uint8)
+    lined = render.coordinate_lines(pixels, directions)
+    centre = (directions.shape[0] // 2, directions.shape[1] // 2)
+    assert not np.array_equal(lined[centre], pixels[centre])
+    if np.isnan(directions[0, 0]).any():
+        assert np.array_equal(lined[0, 0], pixels[0, 0])
+
+
+def test_coordinate_lines_are_thin_and_leave_off_grid_pixels_alone():
+    directions = render.map_directions(360)
+    pixels = np.full((*directions.shape[:2], 3), 100, dtype=np.uint8)
+    lined = render.coordinate_lines(pixels, directions)
+    assert not np.array_equal(lined[89, 210], pixels[89, 210])  # 30° east
+    assert not np.array_equal(lined[60, 190], pixels[60, 190])  # 30° north
+    assert np.array_equal(lined[65, 190], pixels[65, 190])      # 24.5° north, 10.5° east
+
+
 def test_seafloor_age_map_masks_land_and_ignores_nan_neighbours():
     planet = SimpleNamespace(
         mesh=SimpleNamespace(points=np.array([[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])),
@@ -158,6 +181,18 @@ def test_optional_maps_and_globe(tmp_path):
         assert (tmp_path/name).read_bytes().startswith(b"\x89PNG")
     assert (tmp_path/"height.pgm").read_bytes().startswith(b"P5\n64 32\n65535\n")
     assert (tmp_path/"globe.png").read_bytes() != original
+
+
+def test_lines_change_colour_maps_but_not_data_maps(tmp_path):
+    args = ["8", "--level", "3", "--width", "360", "--out", str(tmp_path)]
+    assert main(args) == 0
+    original = {name: (tmp_path/name).read_bytes() for name in ("map.png", "globe.png", "height.png", "seafloor-age.png")}
+    assert main(args + ["--lines", "--sinusoidal"]) == 0
+    assert (tmp_path/"map.png").read_bytes() != original["map.png"]
+    assert (tmp_path/"globe.png").read_bytes() != original["globe.png"]
+    assert (tmp_path/"height.png").read_bytes() == original["height.png"]
+    assert (tmp_path/"seafloor-age.png").read_bytes() == original["seafloor-age.png"]
+    assert (tmp_path/"sinusoidal.png").is_file()
 
 
 @pytest.mark.parametrize("angle", ["-91", "90.1", "nan"])
