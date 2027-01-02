@@ -3,7 +3,9 @@
 Give it a number and it builds a planet. It draws tectonic plates and sets them moving, then works out where
 continents sit, where mountains and trenches form, how old and deep the sea floor is, and where the sea comes to.
 
-![A map of planet 7](docs/images/planet-7-map.png)
+<img src="docs/images/planet-7-map.png" alt="Map of planet 7" width="64%"> <img src="docs/images/planet-7-globe.png" alt="Globe of planet 7" width="32%">
+
+[See the colour key, sea-floor age and height maps](docs/PICTURES.md).
 
 The planets are plausible, not simulated through time. The rules and most numbers come from published studies of
 Earth, some numbers are tuned so that planets come out Earth-like, and [docs/SCIENCE.md](docs/SCIENCE.md) says which.
