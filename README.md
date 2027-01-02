@@ -53,6 +53,15 @@ output folder (including when the endpoints are equal). If a seed is refused, th
 command stops with exit code 1, retaining the completed planets and leaving later
 seeds unbuilt. Invalid inputs stop with exit code 2.
 
+Pass `--jobs 4` to build up to four planets at the same time (the default stays `1`).
+Output files are byte-identical to sequential runs, and each planet is staged in a
+hidden temporary folder before being moved into place so an interrupted run never
+leaves a half-written `planet-SEED` directory. Plan memory per parallel worker:
+measured on Linux (Python 3.14, NumPy 2.6, SciPy 1.18) `build_planet` peaked at
+**459 MiB** (level 6) and **514 MiB** (level 7); see [docs/COMPUTERS.md](docs/COMPUTERS.md)
+for full-command peaks (**789 MiB** level 6, **890 MiB** level 7 on macOS). At level 8
+each cell count quadruples (~4× level 7 memory), so leave generous RAM before raising `--jobs`.
+
 ## Turn a planet in your browser
 
 Open [tools/globe.html](tools/globe.html) from a local checkout in a modern
