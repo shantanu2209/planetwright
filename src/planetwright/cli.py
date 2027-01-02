@@ -83,6 +83,13 @@ def main(argv=None) -> int:
                     for leftover in pending:
                         leftover.cancel()
                     executor.shutdown(wait=True, cancel_futures=True)
+                    for leftover in sorted(pending, key=lambda f: pending[f]):
+                        if not leftover.cancelled() and leftover.done() and leftover.exception() is None:
+                            _, out_text, err_text = leftover.result()
+                            if out_text:
+                                print(out_text, end="")
+                            if err_text:
+                                print(err_text, end="", file=sys.stderr)
                     return status
     except KeyboardInterrupt:
         for leftover in pending:
@@ -145,38 +152,76 @@ def settings_changes(settings, defaults):
     return changes
 
 
-def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
+def output_folder_problem(out: Path) -> str | None:
+    """Return a message if the output folder cannot be made or written to, else None."""
     for folder in (out, *out.parents):
         if folder.exists() or folder.is_symlink():
             if not folder.is_dir():
-                print("Error: cannot use %s as an output folder" % out, file=sys.stderr)
-                return 2
+                return "cannot use %s as an output folder" % out
             break
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        probe = out / ".planetwright-write-test"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink()
+    except OSError as problem:
+        return "cannot write to %s: %s" % (out, problem)
+    return None
+
+
+def remove_if_empty(folder: Path) -> None:
+    """Remove a folder this run made when the build wrote nothing to it."""
+    try:
+        folder.rmdir()
+    except OSError:
+        pass
+
+
+def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
+    made = not out.exists()
+    problem = output_folder_problem(out)
+    if problem:
+        print("Error: %s" % problem, file=sys.stderr)
+        return 2
     print("Building planet %d. This takes a few seconds at level 6 and longer at finer levels." % seed)
     try:
         planet = build_planet(seed, args.level, args.settings)
     except Refused as refusal:
+        if made:
+            remove_if_empty(out)
         print("Seed %d makes no planet: %s. Try another seed, or settings nearer the defaults." % (seed, refusal), file=sys.stderr)
         return 1
-    except (OSError, ValueError) as problem:
-        print("Error: %s" % problem, file=sys.stderr)
+    except (OSError, ValueError) as failure:
+        if made:
+            remove_if_empty(out)
+        print("Error: %s" % failure, file=sys.stderr)
         return 2
 
-    parent = out.parent if str(out.parent) else Path(".")
-    parent.mkdir(parents=True, exist_ok=True)
-    staging = parent / (".%s.tmp-%d-%d" % (out.name, os.getpid(), seed))
-    if staging.exists():
-        shutil.rmtree(staging, ignore_errors=True)
+    if not made:
+        staging_root = out / (".planetwright-tmp-%d-%d" % (os.getpid(), seed))
+        staging = staging_root
+    else:
+        parent = out.parent if str(out.parent) else Path(".")
+        parent.mkdir(parents=True, exist_ok=True)
+        staging_root = parent / (".planetwright-tmp-%d-%d" % (os.getpid(), seed))
+        staging = staging_root / out.name
+    if staging_root.exists():
+        shutil.rmtree(staging_root, ignore_errors=True)
     staging.mkdir(parents=True, exist_ok=True)
 
+    target = staging / "map.png"
     try:
-        render.write_png(staging/"map.png", render.picture(planet, render.map_directions(args.width)))
-        render.write_png(staging/"globe.png", render.picture(planet, render.globe_directions(args.width//2, args.longitude, args.latitude)))
+        render.write_png(target, render.picture(planet, render.map_directions(args.width)))
+        target = staging / "globe.png"
+        render.write_png(target, render.picture(planet, render.globe_directions(args.width//2, args.longitude, args.latitude)))
+        target = staging / "height.png"
         grey, low, high = render.height_map(planet, args.width)
-        render.write_png(staging/"height.png", grey)
+        render.write_png(target, grey)
+        target = staging / "seafloor-age.png"
         age_picture, oldest = render.seafloor_age_picture(planet, render.map_directions(args.width))
-        render.write_png(staging/"seafloor-age.png", age_picture)
-        planet.save(staging/"planet.npz")
+        render.write_png(target, age_picture)
+        target = staging / "planet.npz"
+        planet.save(target)
         summary = dict(planet.summary(), seed=seed, level=args.level, version=__version__, digest=planet.digest(),
                        runtime={"python": platform.python_version(), "system": platform.system(),
                                 "numpy": np.__version__, "scipy": scipy.__version__},
@@ -186,16 +231,20 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
         print("Land covers %.0f%% of it, and its highest cell stands %.0f m above the sea." % (100*summary["land_share"], summary["highest_m"]))
         files = "map.png, globe.png, height.png, seafloor-age.png, planet.npz"
         if args.plates:
-            render.write_png(staging/"plates.png", render.plate_map(planet, args.width))
+            target = staging / "plates.png"
+            render.write_png(target, render.plate_map(planet, args.width))
             files += ", plates.png"
         if args.sinusoidal:
-            render.write_png(staging/"sinusoidal.png", render.picture(planet, render.sinusoidal_directions(args.width)))
+            target = staging / "sinusoidal.png"
+            render.write_png(target, render.picture(planet, render.sinusoidal_directions(args.width)))
             files += ", sinusoidal.png"
         if args.pgm:
-            render.write_pgm(staging/"height.pgm", grey)
+            target = staging / "height.pgm"
+            render.write_pgm(target, grey)
             files += ", height.pgm"
         if args.coasts:
-            (staging/"coasts.geojson").write_text(json.dumps(coastlines(planet), allow_nan=False) + "\n", encoding="utf-8")
+            target = staging / "coasts.geojson"
+            target.write_text(json.dumps(coastlines(planet), allow_nan=False) + "\n", encoding="utf-8")
             files += ", coasts.geojson"
         # Remember only optional files we wrote. A matching name alone is not evidence of ownership.
         try:
@@ -207,26 +256,44 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
                                 ("height.pgm", args.pgm), ("coasts.geojson", args.coasts)):
             path = staging/name
             if requested:
+                target = path
                 current[name] = hashlib.sha256(path.read_bytes()).hexdigest()
             elif isinstance(previous, dict) and name in previous:
                 old_path = out/name
                 if not old_path.is_symlink() and old_path.is_file():
+                    target = old_path
                     if hashlib.sha256(old_path.read_bytes()).hexdigest() == previous[name]:
                         old_path.unlink()
         if current:
             summary["optional_files"] = current
-        (staging/"summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        target = staging / "summary.json"
+        target.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
-        if out.exists():
+        if not made:
             for entry in staging.iterdir():
-                os.replace(entry, out / entry.name)
-            staging.rmdir()
+                if entry.name != "summary.json":
+                    target = out / entry.name
+                    os.replace(entry, target)
+            target = out / "summary.json"
+            os.replace(staging / "summary.json", target)
+            staging_root.rmdir()
         else:
+            remove_if_empty(out)
+            target = out
             os.replace(staging, out)
+            staging_root.rmdir()
+    except OSError as failure:
+        reported = (out / target.name) if target.parent == staging else target
+        shutil.rmtree(staging_root, ignore_errors=True)
+        if made:
+            remove_if_empty(out)
+        print("Error: cannot write %s: %s" % (reported, failure), file=sys.stderr)
+        return 2
     except BaseException:
-        shutil.rmtree(staging, ignore_errors=True)
+        shutil.rmtree(staging_root, ignore_errors=True)
+        if made:
+            remove_if_empty(out)
         raise
-
     print("Written to %s: %s and summary.json." % (out, files))
     return 0
 

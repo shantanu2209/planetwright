@@ -56,11 +56,11 @@ seeds unbuilt. Invalid inputs stop with exit code 2.
 Pass `--jobs 4` to build up to four planets at the same time (the default stays `1`).
 Output files are byte-identical to sequential runs, and each planet is staged in a
 hidden temporary folder before being moved into place so an interrupted run never
-leaves a half-written `planet-SEED` directory. Plan memory per parallel worker:
-measured on Linux (Python 3.14, NumPy 2.6, SciPy 1.18) `build_planet` peaked at
-**459 MiB** (level 6) and **514 MiB** (level 7); see [docs/COMPUTERS.md](docs/COMPUTERS.md)
-for full-command peaks (**789 MiB** level 6, **890 MiB** level 7 on macOS). At level 8
-each cell count quadruples (~4× level 7 memory), so leave generous RAM before raising `--jobs`.
+leaves a half-written `planet-SEED` directory. If a seed is refused or fails, planets
+already under way finish and are kept. Plan memory per parallel worker:
+measured for the whole command on Linux, `planetwright` peaked at **509 MiB** (level 6),
+**553 MiB** (level 7), and **1,235 MiB** (level 8); see [docs/COMPUTERS.md](docs/COMPUTERS.md)
+for per-platform details.
 
 ## Turn a planet in your browser
 
@@ -124,8 +124,11 @@ below sea level. The highest cells are averages over about 120 km, so there are 
 ## The same number, the same planet
 
 On one computer with the same versions of Python's libraries, a seed always gives the same planet, to the last bit. On
-another kind of computer with the same versions, heights differ by less than a metre.
-See [measurements on different computers](docs/COMPUTERS.md) for height differences, running times and memory use.
+another kind of computer with the same versions, the plates stay the same, and sea level and the spread of heights
+differ by less than a metre. A few single cells can differ by much more, by over a kilometre in one test: where two
+places are almost equally near, the last digit of a number decides which of them a cell follows.
+See [measurements on different computers](docs/COMPUTERS.md) for these differences in the spread of heights, running
+times and memory use.
 
 Version 0.2.0 changes which plate gets a cell when several layouts fit equally well. This moves 8 of the 20
 reference planets compared with 0.1.0. All 20 now have the same plate layout with SciPy 1.15.3 and 1.18.1.
@@ -135,7 +138,8 @@ For the library versions used to make the reference planets, install:
 python -m pip install ".[exact]"
 ```
 
-That works on Python 3.10 to 3.13.
+The pinned versions in `.[exact]` work on Python 3.10 to 3.13. The test workflow also tries Python 3.14 and 3.15
+with `.[test]` and the newest NumPy and SciPy available for each version.
 
 ## Taking part
 
