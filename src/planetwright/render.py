@@ -76,9 +76,16 @@ def picture(planet, directions) -> np.ndarray:
     inland_mask = getattr(planet, "inland_low_ground", None)
     inland_pixel = np.zeros(directions.shape[:-1], dtype=bool)
     if inland_mask is not None and inland_mask.any():
+        # A blended pixel at or below sea level can be nearest to a land cell.
+        # Look only among cells at or below sea level, so the edges of inland
+        # patches are not drawn as ocean.
+        low_cells = np.flatnonzero(planet.elevation_m <= 0.0)
+        low_pixels = (seen & (filled <= 0.0)).reshape(-1)
         inland_flat = np.zeros(len(flat), dtype=bool)
-        inland_flat[seen_flat] = inland_mask[cell[:, 0]]
-        inland_pixel = inland_flat.reshape(directions.shape[:-1]) & (filled <= 0.0)
+        if len(low_cells) and low_pixels.any():
+            _, nearest_low = cKDTree(planet.mesh.points[low_cells]).query(flat[low_pixels])
+            inland_flat[low_pixels] = inland_mask[low_cells[nearest_low]]
+        inland_pixel = inland_flat.reshape(directions.shape[:-1])
         if inland_pixel.any():
             inland_colour = np.stack(
                 [np.interp(filled[inland_pixel], _INLAND_LOW_COLOURS[:, 0], _INLAND_LOW_COLOURS[:, i]) for i in (1, 2, 3)],

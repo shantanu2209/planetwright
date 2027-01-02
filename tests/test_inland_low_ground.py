@@ -5,6 +5,7 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from scipy.spatial import cKDTree
 
 from planetwright import build_planet, render
 
@@ -103,3 +104,43 @@ def test_picture_colours_inland_low_ground_differently_from_ocean():
     # Ocean is blue-dominant (B > R); inland low ground is ochre-olive (R > B).
     assert int(ocean_rgb[2]) > int(ocean_rgb[0])
     assert int(inland_rgb[0]) > int(inland_rgb[2])
+
+
+def test_picture_colours_inland_edges_nearest_to_land():
+    base = build_planet(7, level=3)
+    mesh = base.mesh
+    adj = _neighbours(mesh)
+    heights = np.full(mesh.cells, base.sea_level_m + 100.0, dtype=float)
+    first, second = 0, adj[0][0]
+    heights[[first, second]] = base.sea_level_m - 400.0
+
+    # A small inland basin as far from the ocean as possible.
+    _, distance_order = cKDTree(mesh.points).query(mesh.points[first], k=mesh.cells)
+    inland = int(distance_order[-1])
+    heights[inland] = base.sea_level_m - 800.0
+    planet = replace(base, height_m=heights)
+    assert np.flatnonzero(planet.inland_low_ground).tolist() == [inland]
+
+    tree = cKDTree(mesh.points)
+
+    def edge_near_land(cell):
+        for neighbour in adj[cell]:
+            for fraction in np.linspace(0.5, 0.95, 91):
+                direction = (1.0 - fraction)*mesh.points[cell] + fraction*mesh.points[neighbour]
+                direction /= np.linalg.norm(direction)
+                directions = np.array([[direction, direction], [direction, direction]])
+                _, nearest = tree.query(direction)
+                height = render.sample(planet, directions)[0, 0]
+                if planet.elevation_m[nearest] > 0.0 and height <= -50.0:
+                    return directions
+        pytest.fail("no edge pixel below sea level nearest to a land cell")
+
+    inland_rgb = render.picture(planet, edge_near_land(inland))[0, 0]
+    ocean_rgb = render.picture(planet, edge_near_land(first))[0, 0]
+    assert int(inland_rgb[0]) > int(inland_rgb[2])
+    assert int(ocean_rgb[2]) > int(ocean_rgb[0])
+
+    # Pixels outside a globe remain white.
+    globe = np.full((2, 2, 3), np.nan)
+    globe[0] = mesh.points[inland]
+    assert np.all(render.picture(planet, globe)[1] == 255)
