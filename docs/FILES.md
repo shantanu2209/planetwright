@@ -61,6 +61,8 @@ Each row describes a scalar unless marked as an object. Dots indicate nested fie
 | `runtime.system` | Kind of system, such as Linux, Windows or Darwin (a Mac) |
 | `settings_changes` | Object with the settings that differ from the defaults, in the same groups as the settings file. Empty when none do. |
 | `land_share` | Fraction of surface area strictly above sea level, from 0 to 1 |
+| `inland_low_ground_patches` | Count of separate connected patches of cells at or below sea level, other than the ocean. Cells are connected when they share an edge. The ocean is the largest such region by area. Zero when there are no inland patches. |
+| `inland_low_ground_share` | Fraction of the whole planet's surface area covered by inland low ground at or below sea level, from 0 to 1. Excludes the ocean. |
 | `highest_m` | Maximum elevation in metres above sea level |
 | `deepest_m` | Minimum elevation in metres, negative below sea level |
 | `heights_by_share_of_the_surface_m` | Object mapping 1%, 5%, 10%, 25%, 50%, 75%, 90%, 95% and 99% to elevations in metres. For example, 50% is the area-weighted median. |

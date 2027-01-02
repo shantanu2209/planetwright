@@ -11,6 +11,8 @@ from scipy.spatial import cKDTree
 _COLOURS = np.array([(-11000, 8, 20, 48), (-6000, 14, 40, 84), (-4500, 24, 66, 120), (-3000, 44, 98, 156), (-1000, 84, 146, 190),
                      (-200, 134, 188, 214), (-1, 172, 214, 226), (0, 98, 138, 84), (300, 134, 160, 96), (800, 184, 180, 122),
                      (1500, 178, 146, 100), (2500, 146, 110, 84), (4000, 178, 166, 160), (6000, 246, 246, 246)], dtype=float)
+# inland low ground below sea level (not connected to the ocean): ochre-olive, darker with depth
+_INLAND_LOW_COLOURS = np.array([(-4000, 96, 86, 62), (-1500, 128, 118, 80), (-300, 152, 146, 98), (0, 134, 150, 92)], dtype=float)
 
 
 def map_directions(width: int) -> np.ndarray:
@@ -61,13 +63,38 @@ def sample(planet, directions, values=None) -> np.ndarray:
 
 def picture(planet, directions) -> np.ndarray:
     """A coloured picture, shaded as if lit from the upper left."""
-    height = sample(planet, directions)
+    flat = directions.reshape(-1, 3)
+    seen_flat = np.isfinite(flat[:, 0])
+    distance, cell = cKDTree(planet.mesh.points).query(flat[seen_flat], k=3)
+    weight = 1.0/np.maximum(distance, 1e-9)**2
+    height_flat = np.full(len(flat), np.nan)
+    height_flat[seen_flat] = (planet.elevation_m[cell]*weight).sum(axis=1)/weight.sum(axis=1)
+    height = height_flat.reshape(directions.shape[:-1])
     seen = np.isfinite(height)
     filled = np.where(seen, height, 0.0)
     colour = np.stack([np.interp(filled, _COLOURS[:, 0], _COLOURS[:, i]) for i in (1, 2, 3)], axis=-1)
+    inland_mask = getattr(planet, "inland_low_ground", None)
+    inland_pixel = np.zeros(directions.shape[:-1], dtype=bool)
+    if inland_mask is not None and inland_mask.any():
+        # A blended pixel at or below sea level can be nearest to a land cell.
+        # Look only among cells at or below sea level, so the edges of inland
+        # patches are not drawn as ocean.
+        low_cells = np.flatnonzero(planet.elevation_m <= 0.0)
+        low_pixels = (seen & (filled <= 0.0)).reshape(-1)
+        inland_flat = np.zeros(len(flat), dtype=bool)
+        if len(low_cells) and low_pixels.any():
+            _, nearest_low = cKDTree(planet.mesh.points[low_cells]).query(flat[low_pixels])
+            inland_flat[low_pixels] = inland_mask[low_cells[nearest_low]]
+        inland_pixel = inland_flat.reshape(directions.shape[:-1])
+        if inland_pixel.any():
+            inland_colour = np.stack(
+                [np.interp(filled[inland_pixel], _INLAND_LOW_COLOURS[:, 0], _INLAND_LOW_COLOURS[:, i]) for i in (1, 2, 3)],
+                axis=-1,
+            )
+            colour[inland_pixel] = inland_colour
     down, right = np.gradient(filled)
     metres = 2.0*np.pi*planet.mesh.radius_m/directions.shape[1]      # about one pixel on the ground
-    slope = (right + down)/metres*np.where(filled > 0.0, 35.0, 12.0)
+    slope = (right + down)/metres*np.where((filled > 0.0) | inland_pixel, 35.0, 12.0)
     colour *= (1.0 + 0.35*np.tanh(slope))[..., None]
     colour[~seen] = 255.0
     return np.clip(colour, 0.0, 255.0).astype(np.uint8)

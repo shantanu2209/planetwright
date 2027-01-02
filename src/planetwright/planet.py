@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from . import seafloor
@@ -50,10 +52,44 @@ class Planet:
         """Heights above the sea, negative under it."""
         return self.height_m - self.sea_level_m
 
+    def _water_bodies(self) -> tuple[np.ndarray, np.ndarray, int]:
+        """Split cells at or below sea level into the largest connected ocean and inland patches."""
+        below = self.elevation_m <= 0.0
+        water_cells = np.flatnonzero(below)
+        if len(water_cells) == 0:
+            empty = np.zeros(self.mesh.cells, dtype=bool)
+            return empty, empty, 0
+        index = np.full(self.mesh.cells, -1, dtype=np.int64)
+        index[water_cells] = np.arange(len(water_cells), dtype=np.int64)
+        left, right = self.mesh.faces[:, 0], self.mesh.faces[:, 1]
+        both = below[left] & below[right]
+        u, v = index[left[both]], index[right[both]]
+        graph = csr_matrix(
+            (np.ones(len(u), dtype=np.int8), (u, v)),
+            shape=(len(water_cells), len(water_cells)),
+        )
+        count, labels = connected_components(graph, directed=False)
+        areas = np.bincount(labels, weights=self.mesh.area_m2[water_cells])
+        ocean_label = int(np.argmax(areas))
+        ocean_mask = np.zeros(self.mesh.cells, dtype=bool)
+        ocean_mask[water_cells[labels == ocean_label]] = True
+        return ocean_mask, below & ~ocean_mask, int(count - 1)
+
+    @property
+    def ocean(self) -> np.ndarray:
+        """Cells belonging to the ocean, meaning the largest connected body of water."""
+        return self._water_bodies()[0]
+
+    @property
+    def inland_low_ground(self) -> np.ndarray:
+        """Cells at or below sea level that are not connected to the ocean."""
+        return self._water_bodies()[1]
+
     def summary(self) -> dict:
         """A few figures to compare with Earth's."""
         area, ocean = self.mesh.area_m2, self.kind == OCEANIC
         elevation = self.elevation_m
+        _, inland_low, inland_patches = self._water_bodies()
         plates = np.bincount(self.plate, weights=area)/self.mesh.radius_m**2
         order = np.argsort(self.height_m, kind="stable")
         rank = np.cumsum(area[order])/area.sum()
@@ -62,6 +98,8 @@ class Planet:
         speed = 0.5*self.mesh.face_length_m[self.boundary_face]*self.opening_m_per_yr
         sides = (self.kind[self.mesh.faces[self.boundary_face]] != CONTINENTAL).sum(axis=1)
         return {"land_share": float(area[elevation > 0.0].sum()/area.sum()),
+                "inland_low_ground_patches": inland_patches,
+                "inland_low_ground_share": float(area[inland_low].sum()/area.sum()),
                 "highest_m": float(elevation.max()), "deepest_m": float(elevation.min()),
                 "heights_by_share_of_the_surface_m": heights,
                 "mean_sea_floor_age_myr": float((self.age_myr[ocean]*area[ocean]).sum()/area[ocean].sum()),

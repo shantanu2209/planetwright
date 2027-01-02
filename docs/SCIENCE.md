@@ -93,6 +93,7 @@ great-circle arc between the two corners meets the antimeridian.
 - Old mountain ranges far from plate edges are missing; today's belts are made wider instead.
 - The upper heights run low: the highest 5% starts about 150 m lower than Earth's.
 - Plateaus are all one size and look like discs on the map.
+- Sea level is worked out as if low ground below sea level inland held water too.
 
 ## Sources
 
