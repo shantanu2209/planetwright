@@ -47,6 +47,28 @@ def globe_directions(size: int, longitude: float = 0.0, latitude: float = 20.0) 
     return x[..., None]*east + y[..., None]*np.cross(up, east) + z[..., None]*up
 
 
+def coordinate_lines(pixels: np.ndarray, directions: np.ndarray) -> np.ndarray:
+    """Add thin 30-degree longitude and latitude lines to a colour picture."""
+    longitude = np.degrees(np.arctan2(directions[..., 1], directions[..., 0]))
+    latitude = np.degrees(np.arcsin(np.clip(directions[..., 2], -1.0, 1.0)))
+    visible = np.isfinite(directions).all(axis=-1)
+    step = 360.0 / directions.shape[1]
+
+    def distance_to_grid(angle):
+        return np.abs((angle + 15.0) % 30.0 - 15.0)
+
+    grid = visible & ((distance_to_grid(longitude) <= step*0.55) |
+                      (distance_to_grid(latitude) <= step*0.55))
+    bold = visible & ((np.abs(longitude) <= step*1.4) | (np.abs(latitude) <= step*1.4))
+    result = pixels.copy()
+    luminance = pixels[..., 0]*0.2126 + pixels[..., 1]*0.7152 + pixels[..., 2]*0.0722
+    dark = np.array([24, 28, 36], dtype=np.uint8)
+    light = np.array([238, 238, 232], dtype=np.uint8)
+    result[grid] = np.where((luminance[grid] < 128.0)[:, None], light, dark)
+    result[bold] = np.where((luminance[bold] < 128.0)[:, None], dark, light)
+    return result
+
+
 def sample(planet, directions, values=None) -> np.ndarray:
     """A quantity of the planet, its elevation unless another is given, blended between the three nearest cells."""
     values = planet.elevation_m if values is None else values

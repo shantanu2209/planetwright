@@ -27,6 +27,7 @@ def main(argv=None) -> int:
     parser.add_argument("--coasts", action="store_true", help="write the outline of coasts to coasts.geojson")
     parser.add_argument("--plates", action="store_true", help="write plates.png with plate boundaries")
     parser.add_argument("--sinusoidal", action="store_true", help="write the equal-area sinusoidal.png")
+    parser.add_argument("--lines", action="store_true", help="draw longitude and latitude lines on the colour maps")
     parser.add_argument("--pgm", action="store_true", help="write height.pgm with the same samples as height.png")
     parser.add_argument("--longitude", type=float, default=0.0, help="globe centre in degrees east")
     parser.add_argument("--latitude", type=float, default=20.0, help="globe centre in degrees north")
@@ -107,9 +108,17 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
 
     target = out / "map.png"
     try:
-        render.write_png(target, render.picture(planet, render.map_directions(args.width)))
+        directions = render.map_directions(args.width)
+        image = render.picture(planet, directions)
+        if args.lines:
+            image = render.coordinate_lines(image, directions)
+        render.write_png(target, image)
         target = out / "globe.png"
-        render.write_png(target, render.picture(planet, render.globe_directions(args.width//2, args.longitude, args.latitude)))
+        directions = render.globe_directions(args.width//2, args.longitude, args.latitude)
+        image = render.picture(planet, directions)
+        if args.lines:
+            image = render.coordinate_lines(image, directions)
+        render.write_png(target, image)
         target = out / "height.png"
         grey, low, high = render.height_map(planet, args.width)
         render.write_png(target, grey)
@@ -132,7 +141,11 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
             files += ", plates.png"
         if args.sinusoidal:
             target = out / "sinusoidal.png"
-            render.write_png(target, render.picture(planet, render.sinusoidal_directions(args.width)))
+            directions = render.sinusoidal_directions(args.width)
+            image = render.picture(planet, directions)
+            if args.lines:
+                image = render.coordinate_lines(image, directions)
+            render.write_png(target, image)
             files += ", sinusoidal.png"
         if args.pgm:
             target = out / "height.pgm"
