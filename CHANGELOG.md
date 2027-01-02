@@ -18,6 +18,7 @@
 - Try five reproducible example worlds from [the settings gallery](docs/SETTINGS.md).
 
 - Build a range of seeds with `--end-seed`. The last seed is included. [#13](https://github.com/shantanu2209/planetwright/pull/13)
+- Build several planets at once with `--jobs`, staging each folder cleanly before moving it into place. [#84](https://github.com/shantanu2209/planetwright/pull/84)
 - Catch incompatible settings before building the mesh and get clearer limits for numeric settings. [#12](https://github.com/shantanu2209/planetwright/pull/12), [#33](https://github.com/shantanu2209/planetwright/pull/33)
 - Get one clear line that names the settings file when it can't be read or a value is out of range. [#46](https://github.com/shantanu2209/planetwright/pull/46), [#53](https://github.com/shantanu2209/planetwright/pull/53)
 - Use a folder again without extra maps from the planet before staying in it, and hear about an unusable `--out` before the build. [#48](https://github.com/shantanu2209/planetwright/pull/48)
