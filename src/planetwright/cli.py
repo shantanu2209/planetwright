@@ -28,6 +28,7 @@ def main(argv=None) -> int:
     parser.add_argument("--plates", action="store_true", help="write plates.png with plate boundaries")
     parser.add_argument("--sinusoidal", action="store_true", help="write the equal-area sinusoidal.png")
     parser.add_argument("--pgm", action="store_true", help="write height.pgm with the same samples as height.png")
+    parser.add_argument("--netcdf", type=float, default=None, metavar="DEGREES", help="write a CF-1.8 NetCDF grid to planet.nc with this cell size in degrees (for example --netcdf 1.0)")
     parser.add_argument("--longitude", type=float, default=0.0, help="globe centre in degrees east")
     parser.add_argument("--latitude", type=float, default=20.0, help="globe centre in degrees north")
     parser.add_argument("--version", action="version", version=__version__)
@@ -38,6 +39,8 @@ def main(argv=None) -> int:
         parser.error("longitude must be finite")
     if args.width < 16:
         parser.error("the width must be at least 16 pixels")
+    if args.netcdf is not None and (not math.isfinite(args.netcdf) or args.netcdf <= 0 or args.netcdf > 90):
+        parser.error("--netcdf step in degrees must be > 0 and <= 90")
     end = args.seed if args.end_seed is None else args.end_seed
     if args.end_seed is not None and (args.seed < 0 or end < args.seed):
         parser.error("--end-seed requires 0 <= seed <= end-seed")
@@ -142,6 +145,10 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
             target = out / "coasts.geojson"
             target.write_text(json.dumps(coastlines(planet), allow_nan=False) + "\n", encoding="utf-8")
             files += ", coasts.geojson"
+        if args.netcdf is not None:
+            target = out / "planet.nc"
+            render.write_netcdf(target, planet, step_deg=args.netcdf)
+            files += ", planet.nc"
         # Remember only optional files we wrote. A matching name alone is not evidence of ownership.
         try:
             previous = json.loads((out/"summary.json").read_text(encoding="utf-8")).get("optional_files", {})
@@ -149,7 +156,8 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
             previous = {}
         current = {}
         for name, requested in (("plates.png", args.plates), ("sinusoidal.png", args.sinusoidal),
-                                ("height.pgm", args.pgm), ("coasts.geojson", args.coasts)):
+                                ("height.pgm", args.pgm), ("coasts.geojson", args.coasts),
+                                ("planet.nc", args.netcdf is not None)):
             path = out/name
             if requested:
                 target = path

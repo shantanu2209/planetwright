@@ -26,6 +26,7 @@
 - See the age of the sea floor right up to the coast. [#11](https://github.com/shantanu2209/planetwright/pull/11)
 - Draw plate motion on a world map, use an equal-area projection or export 16-bit heights as binary PGM. [#16](https://github.com/shantanu2209/planetwright/pull/16), [#15](https://github.com/shantanu2209/planetwright/pull/15), [#14](https://github.com/shantanu2209/planetwright/pull/14)
 - Request these extra files from the command line with `--plates`, `--sinusoidal` and `--pgm`. [#31](https://github.com/shantanu2209/planetwright/pull/31)
+- Export elevation, land/sea, crust kind, plate, and sea-floor age to a CF-1.8 NetCDF grid (`planet.nc`) with `--netcdf DEGREES`. [#85](https://github.com/shantanu2209/planetwright/pull/85)
 - Refuse an output folder that cannot be made or written to before building, and name the file if writing fails. [#81](https://github.com/shantanu2209/planetwright/issues/81)
 - Turn a local map in the browser with [the offline globe](tools/globe.html). [#32](https://github.com/shantanu2209/planetwright/pull/32)
 - See what each picture shows and what its colours mean in [Four views of planet 7](docs/PICTURES.md). [#50](https://github.com/shantanu2209/planetwright/pull/50)
