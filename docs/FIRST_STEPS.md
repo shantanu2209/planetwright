@@ -30,8 +30,9 @@ Python is the programming language used by Planetwright.
 2. Type `cmd` and press Enter.
 3. In the Command Prompt window, type:
 
-   ```bash
-   python --version
+  ```bash
+python --version
+```
 
 4. Press Enter.
 
@@ -76,7 +77,8 @@ Now that you are inside the Planetwright project folder:
 1. In the Command Prompt, type:
 
    ```bash
-   python -m pip install .
+python -m pip install .
+```
 
 2. Press Enter.
 3. Wait while Python downloads and installs the required packages.
@@ -90,13 +92,13 @@ If you see an error, don't panic. Check the troubleshooting section at the end o
 
 1. In the same Command Prompt window, type:
 
-   ```bash
-   planetwright 7
+  ```bash
+planetwright 7
+```
 
 2. Press Enter.
 3. Wait for Planetwright to finish generating your planet. This may take several seconds.
-4. Open the project folder in File Explorer.
-
+4. Open the inner `planetwright-main` folder in File Explorer. If you see two folders with the same name, choose the one containing `README.md`.
 You should find a new folder named `planet-7` inside the Planetwright project folder.
 
 Inside it, you will find:
@@ -106,6 +108,7 @@ Inside it, you will find:
 - `seafloor-age.png` – a map showing the age of the sea floor.
 - `height.png` – a height map of your planet.
 - `summary.json` – information about your planet.
+- `planet.npz` – a NumPy archive containing the generated planet's numerical data.
 
 Congratulations! You have generated your first planet using Planetwright.
 
