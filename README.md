@@ -76,6 +76,8 @@ planet that breaks them, such as one with half of Earth's water, is refused with
 
 See [SETTINGS.md](docs/SETTINGS.md) for five tried settings files, pictures, and the results of building each with three seeds.
 
+To print the settings a build would use, run `planetwright --show-settings`; add `--settings my.json` to see your changes merged onto the defaults. The output is JSON you can save to a file and pass back to `--settings`.
+
 ## Use it from Python
 
 ```python
@@ -115,8 +117,11 @@ below sea level. The highest cells are averages over about 120 km, so there are 
 ## The same number, the same planet
 
 On one computer with the same versions of Python's libraries, a seed always gives the same planet, to the last bit. On
-another kind of computer with the same versions, heights differ by less than a metre.
-See [measurements on different computers](docs/COMPUTERS.md) for height differences, running times and memory use.
+another kind of computer with the same versions, the plates stay the same, and sea level and the spread of heights
+differ by less than a metre. A few single cells can differ by much more, by over a kilometre in one test: where two
+places are almost equally near, the last digit of a number decides which of them a cell follows.
+See [measurements on different computers](docs/COMPUTERS.md) for these differences in the spread of heights, running
+times and memory use.
 
 Version 0.2.0 changes which plate gets a cell when several layouts fit equally well. This moves 8 of the 20
 reference planets compared with 0.1.0. All 20 now have the same plate layout with SciPy 1.15.3 and 1.18.1.
@@ -126,7 +131,8 @@ For the library versions used to make the reference planets, install:
 python -m pip install ".[exact]"
 ```
 
-That works on Python 3.10 to 3.13.
+The pinned versions in `.[exact]` work on Python 3.10 to 3.13. The test workflow also tries Python 3.14 and 3.15
+with `.[test]` and the newest NumPy and SciPy available for each version.
 
 ## Taking part
 
