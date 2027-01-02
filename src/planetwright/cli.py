@@ -12,16 +12,17 @@ from pathlib import Path
 import numpy as np
 import scipy
 
-from . import Refused, __version__, build_planet, default_settings, render
+from . import Refused, __version__, build_planet, default_settings, load_settings, render
 from .coasts import coastlines
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="planetwright", description="Build a plausible Earth-like planet from a seed.")
-    parser.add_argument("seed", type=int, help="any whole number, zero or more; the same number gives the same planet")
+    parser.add_argument("seed", type=int, nargs="?", default=None, help="any whole number, zero or more; the same number gives the same planet (not needed with --show-settings)")
     parser.add_argument("--end-seed", type=int, help="last seed to build (inclusive; default: build only seed)")
     parser.add_argument("--level", type=int, default=6, help="detail, 3 to 9: 6 (the default) has cells 120 km apart, 7 has 60 km")
     parser.add_argument("--settings", type=Path, help="a JSON file with the settings to change")
+    parser.add_argument("--show-settings", action="store_true", help="print the settings (the defaults, or merged with --settings) as JSON and exit")
     parser.add_argument("--out", type=Path, help="output folder for one seed, or parent folder for a range (default: planet-SEED per seed)")
     parser.add_argument("--width", type=int, default=2048, help="the maps' width in pixels (default 2048)")
     parser.add_argument("--coasts", action="store_true", help="write the outline of coasts to coasts.geojson")
@@ -32,6 +33,11 @@ def main(argv=None) -> int:
     parser.add_argument("--latitude", type=float, default=20.0, help="globe centre in degrees north")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
+    if args.show_settings:
+        print(json.dumps(load_settings(args.settings), indent=2))
+        return 0
+    if args.seed is None:
+        parser.error("the following arguments are required: seed")
     if not -90 <= args.latitude <= 90:
         parser.error("latitude must be between -90 and 90 degrees")
     if not math.isfinite(args.longitude):

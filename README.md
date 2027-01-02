@@ -76,6 +76,8 @@ planet that breaks them, such as one with half of Earth's water, is refused with
 
 See [SETTINGS.md](docs/SETTINGS.md) for five tried settings files, pictures, and the results of building each with three seeds.
 
+To print the settings a build would use, run `planetwright --show-settings`; add `--settings my.json` to see your changes merged onto the defaults. The output is JSON you can save to a file and pass back to `--settings`.
+
 ## Use it from Python
 
 ```python
