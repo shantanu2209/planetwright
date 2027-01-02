@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planetwright: build a planet</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 48rem; color: #d7e6ea;
+         background: #091422; font: 1rem/1.5 system-ui, sans-serif; }
+  a { color: #a7e6db; }
+  input, select, button { font: inherit; padding: .4rem .6rem; border-radius: .4rem; border: 0; }
+  button { background: #a7e6db; color: #091422; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  label { margin-right: 1rem; }
+  img { width: 100%; height: auto; }
+  iframe { width: 100%; height: 36rem; border: 0; }
+  #status { font-weight: bold; min-height: 1.5em; }
+</style>
+<h1>Build a planet</h1>
+<p>Give a number and <a href="https://github.com/shantanu2209/planetwright">planetwright</a> builds a planet from it,
+  here on your own computer. The same number gives the same plates every time.</p>
+<p>Before the first planet your browser downloads <strong>about 23 MB</strong> (Python, NumPy and SciPy). Building then
+  takes about 45 seconds at level 6 on a laptop, and about half that at level 4. It needs about 500 MB of memory.</p>
+<form>
+  <label>Seed <input name="seed" value="7" inputmode="numeric" required pattern="[0-9]+" maxlength="100" size="12"
+                     title="A whole number, zero or more"></label>
+  <label>Detail <select name="level">
+    <option value="6" selected>Level 6: cells 120 km apart</option>
+    <option value="4">Level 4: quicker, cells 480 km apart</option>
+  </select></label>
+  <button>Build</button>
+</form>
+<p id="status" role="status"></p>
+<p id="elapsed"></p>
+
+<section id="result" hidden>
+  <h2>Map</h2>
+  <img id="map" alt="Map of the planet">
+  <h2>Globe</h2>
+  <iframe src="../globe.html" title="Globe to turn"></iframe>
+  <h2>Download</h2>
+  <ul id="downloads"></ul>
+</section>
+
+<h2>How it differs from Python</h2>
+<p>We built the 20 reference planets at level 6 in this browser version and in normal Python with the same NumPy and
+  SciPy. All 20 had the same plates, but no planet was the same to the last bit:</p>
+<ul>
+  <li>In the middle planet of the 20, 2 cells of 40,962 differed in height by more than 1 m, and 1 by more than 100 m.</li>
+  <li>In the worst planet (seed 494199), 89 cells differed by more than 1 m, and 9 by more than 100 m.</li>
+  <li>The largest difference in any cell was <strong>1,359 m</strong> (seed 443356). Sea level differed by at most
+    0.09 m.</li>
+</ul>
+<p>At level 4, on 5 of those seeds, the largest difference was 880 m. Other seeds may differ by more. Where two places
+  are almost equally near, the last digit of a number decides which of them a cell follows.</p>
+<p>In normal Python, open a <code>planet.npz</code> from this page with <code>numpy.load</code>.
+  <code>load_planet</code> refused every one we tried,
+  because the last digits of the cells' positions differ.</p>
+
+<h2>Privacy</h2>
+<p>There is no tracking, and the page does not send your seed or your planet anywhere. It fetches its own files from
+  where you opened it, and Python, NumPy and SciPy (Pyodide 314.0.8) from <code>cdn.jsdelivr.net</code>. As with any
+  download, that server sees your network address.</p>
+
+<h2>Run it on your own computer</h2>
+<p>Download the <a href="https://github.com/shantanu2209/planetwright">repository</a>, unpack it, and in a terminal in its
+  folder run:</p>
+<pre>python -m http.server --bind 127.0.0.1</pre>
+<p>Then open <a href="http://127.0.0.1:8000/tools/web/">http://127.0.0.1:8000/tools/web/</a>. You need Python 3 and an
+  internet connection for the download above. Opening the file by double-clicking it does not work.</p>
+
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const form = $("form"), button = $("button"), statusLine = $("#status"), result = $("#result"), frame = $("iframe");
+  let worker, timer, urls = [];
+
+  function finish(message) {
+    clearInterval(timer);
+    statusLine.textContent = message;
+    button.disabled = false;
+  }
+
+  function restart(message) {
+    worker.terminate();
+    worker = undefined;
+    finish(message + " Check your internet connection and try again.");
+  }
+
+  function show(files, seed, level) {
+    urls.forEach(URL.revokeObjectURL);
+    urls = [];
+    $("#downloads").replaceChildren(...Object.entries(files).map(([name, bytes]) => {
+      const type = name.endsWith(".png") ? "image/png" : "application/octet-stream";
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      urls.push(url);
+      if (name === "map.png") $("#map").src = url;
+      const link = Object.assign(document.createElement("a"), { href: url, download: `planet-${seed}-L${level}-${name}`, textContent: name });
+      const item = document.createElement("li");
+      item.append(link);
+      return item;
+    }));
+    result.hidden = false;
+    // Give the map to tools/globe.html as if it had been chosen there.
+    const globe = frame.contentDocument, chosen = new frame.contentWindow.DataTransfer();
+    chosen.items.add(new File([files["map.png"]], "map.png", { type: "image/png" }));
+    globe.querySelector("h1").hidden = globe.querySelector("label").hidden = true;
+    globe.querySelector("input").files = chosen.files;
+    globe.querySelector("input").dispatchEvent(new Event("change"));
+  }
+
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const seed = form.seed.value, level = Number(form.level.value), start = Date.now();
+    button.disabled = true;
+    result.hidden = true;
+    statusLine.textContent = "Starting";
+    const tick = () => { $("#elapsed").textContent = `${Math.round((Date.now() - start) / 1000)} s`; };
+    tick();
+    timer = setInterval(tick, 1000);
+    if (!worker) {
+      worker = new Worker("worker.js", { type: "module" });
+      worker.onerror = () => restart("Could not start Python.");
+    }
+    worker.onmessage = ({ data }) => {
+      if (data.step) statusLine.textContent = data.step;
+      else if (data.refused) finish(data.refused);
+      else if (data.error) restart(`Something went wrong: ${data.error.split("\n").slice(-2).join(" ").trim()}.`);
+      else {
+        show(data.files, seed, level);
+        finish(`Planet ${seed} is ready.`);
+      }
+    };
+    worker.postMessage({ seed, level });
+  };
+</script>
+</html>
