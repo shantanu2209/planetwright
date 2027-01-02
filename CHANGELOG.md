@@ -28,6 +28,7 @@
 - Request these extra files from the command line with `--plates`, `--sinusoidal` and `--pgm`. [#31](https://github.com/shantanu2209/planetwright/pull/31)
 - Refuse an output folder that cannot be made or written to before building, and name the file if writing fails. [#81](https://github.com/shantanu2209/planetwright/issues/81)
 - Turn a local map in the browser with [the offline globe](tools/globe.html). [#32](https://github.com/shantanu2209/planetwright/pull/32)
+- Build a planet in a web page, with nothing to install: [tools/web/](tools/web/index.html). [#75](https://github.com/shantanu2209/planetwright/issues/75)
 - See what each picture shows and what its colours mean in [Four views of planet 7](docs/PICTURES.md). [#50](https://github.com/shantanu2209/planetwright/pull/50)
 
 ### Checking results

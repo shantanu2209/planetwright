@@ -62,6 +62,19 @@ longitude 0°, latitude 20°. The page reads the map locally and needs no server
 Use the plain longitude and latitude map, since an equal-area map will distort
 the poles.
 
+## Build a planet in your browser
+
+[tools/web/](tools/web/index.html) is a page that asks for a seed, builds the planet on your own computer and shows
+its map and a globe to turn, with nothing to install. In this repository's folder run:
+
+```
+python -m http.server --bind 127.0.0.1
+```
+
+and open <http://127.0.0.1:8000/tools/web/>. Your browser downloads about 23 MB (Python, NumPy and SciPy, from
+`cdn.jsdelivr.net`) before the first planet, and the seed and the planet stay on your computer. A few single cells
+differ from the Python planet; the page says by how much.
+
 ## Change the planet
 
 Every number is in [earthlike.json](src/planetwright/data/earthlike.json). Write a file with only what you want to
