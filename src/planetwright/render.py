@@ -5,6 +5,7 @@ import struct
 import zlib
 
 import numpy as np
+from scipy.io import netcdf_file
 from scipy.spatial import cKDTree
 
 # height above the sea in m, then red, green and blue
@@ -131,6 +132,42 @@ def write_pgm(path, pixels) -> None:
     with open(path, "wb") as out:
         out.write(f"P5\n{columns} {rows}\n65535\n".encode("ascii"))
         out.write(pixels.astype(">u2", copy=False).tobytes())
+
+
+def write_netcdf(path, planet, width: int = 360) -> None:
+    """Write elevation on a regular longitude/latitude grid as a NetCDF-3 file."""
+    if width < 2:
+        raise ValueError("a NetCDF grid needs width >= 2")
+    height = width // 2
+    lon = (np.arange(width) + 0.5) / width * 360.0 - 180.0
+    lat = 90.0 - (np.arange(height) + 0.5) / height * 180.0
+    elevation = sample(planet, map_directions(width)).astype(np.float32)
+    with netcdf_file(path, "w") as ds:
+        ds.Conventions = "CF-1.8"
+        ds.title = "planetwright height grid"
+        ds.source = "planetwright"
+        ds.planet_radius_m = float(planet.mesh.radius_m)
+
+        ds.createDimension("lat", height)
+        ds.createDimension("lon", width)
+
+        lat_var = ds.createVariable("lat", "d", ("lat",))
+        lat_var.units = "degrees_north"
+        lat_var.standard_name = "latitude"
+        lat_var.long_name = "Latitude"
+        lat_var[:] = lat
+
+        lon_var = ds.createVariable("lon", "d", ("lon",))
+        lon_var.units = "degrees_east"
+        lon_var.standard_name = "longitude"
+        lon_var.long_name = "Longitude"
+        lon_var[:] = lon
+
+        elev_var = ds.createVariable("elevation", "f", ("lat", "lon"))
+        elev_var.units = "m"
+        elev_var.standard_name = "surface_altitude"
+        elev_var.long_name = "Height above sea level"
+        elev_var[:] = elevation
 
 
 # Chosen for contrast with the terrain: closing, sliding and opening.

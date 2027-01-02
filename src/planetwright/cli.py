@@ -28,6 +28,7 @@ def main(argv=None) -> int:
     parser.add_argument("--plates", action="store_true", help="write plates.png with plate boundaries")
     parser.add_argument("--sinusoidal", action="store_true", help="write the equal-area sinusoidal.png")
     parser.add_argument("--pgm", action="store_true", help="write height.pgm with the same samples as height.png")
+    parser.add_argument("--netcdf", action="store_true", help="write heights on a 1-degree longitude/latitude grid to planet.nc")
     parser.add_argument("--longitude", type=float, default=0.0, help="globe centre in degrees east")
     parser.add_argument("--latitude", type=float, default=20.0, help="globe centre in degrees north")
     parser.add_argument("--version", action="version", version=__version__)
@@ -105,6 +106,9 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
     if args.coasts:
         (out/"coasts.geojson").write_text(json.dumps(coastlines(planet), allow_nan=False) + "\n", encoding="utf-8")
         files += ", coasts.geojson"
+    if args.netcdf:
+        render.write_netcdf(out/"planet.nc", planet)
+        files += ", planet.nc"
     # Remember only optional files we wrote. A matching name alone is not evidence of ownership.
     try:
         previous = json.loads((out/"summary.json").read_text(encoding="utf-8")).get("optional_files", {})
@@ -112,7 +116,8 @@ def build_one(seed: int, args: argparse.Namespace, out: Path) -> int:
         previous = {}
     current = {}
     for name, requested in (("plates.png", args.plates), ("sinusoidal.png", args.sinusoidal),
-                            ("height.pgm", args.pgm), ("coasts.geojson", args.coasts)):
+                            ("height.pgm", args.pgm), ("coasts.geojson", args.coasts),
+                            ("planet.nc", args.netcdf)):
         path = out/name
         if requested:
             current[name] = hashlib.sha256(path.read_bytes()).hexdigest()
