@@ -4,8 +4,10 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 import hashlib
+from itertools import islice
 import json
 import math
+import multiprocessing
 import os
 import platform
 import shutil
@@ -64,12 +66,17 @@ def main(argv=None) -> int:
 
     options = _options_from_args(args)
     workers = min(args.jobs, len(tasks))
-    executor = ProcessPoolExecutor(max_workers=workers)
+    if sys.platform == "win32":
+        workers = min(workers, 61)
+    executor = ProcessPoolExecutor(
+        max_workers=workers,
+        mp_context=multiprocessing.get_context("spawn"),
+    )
+    pending: dict = {}
     try:
-        pending = {
-            executor.submit(_run_one_worker, seed, options, str(out)): seed
-            for seed, out in tasks
-        }
+        task_iter = iter(tasks)
+        for seed, out in islice(task_iter, workers):
+            pending[executor.submit(_run_one_worker, seed, options, str(out))] = seed
         while pending:
             done, _ = wait(pending, return_when=FIRST_COMPLETED)
             for future in sorted(done, key=lambda f: pending[f]):
@@ -91,6 +98,10 @@ def main(argv=None) -> int:
                             if err_text:
                                 print(err_text, end="", file=sys.stderr)
                     return status
+                nxt = next(task_iter, None)
+                if nxt is not None:
+                    next_seed, next_out = nxt
+                    pending[executor.submit(_run_one_worker, next_seed, options, str(next_out))] = next_seed
     except KeyboardInterrupt:
         for leftover in pending:
             leftover.cancel()

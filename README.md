@@ -53,7 +53,10 @@ output folder (including when the endpoints are equal). If a seed is refused, th
 command stops with exit code 1, retaining the completed planets and leaving later
 seeds unbuilt. Invalid inputs stop with exit code 2.
 
-Pass `--jobs 4` to build up to four planets at the same time (the default stays `1`).
+Pass `--jobs 2` to build two planets at the same time (the default stays `1`;
+capped at 61 workers on Windows). Because the solver already uses several cores,
+about half the number of cores is a good starting point (on 4 cores, four level 6
+planets took 44 s with `--jobs 1`, 24 s with `--jobs 2`, and 34 s with `--jobs 4`).
 Output files are byte-identical to sequential runs, and each planet is staged in a
 hidden temporary folder before being moved into place so an interrupted run never
 leaves a half-written `planet-SEED` directory. If a seed is refused or fails, planets

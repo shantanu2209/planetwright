@@ -92,7 +92,7 @@ def test_parallel_keyboard_interrupt_returns_130_and_cancels(monkeypatch):
             return True
 
     class FakeExecutor:
-        def __init__(self, max_workers):
+        def __init__(self, max_workers, mp_context=None):
             events.append(("init", max_workers))
 
         def submit(self, fn, seed, options, out_str):
@@ -111,7 +111,7 @@ def test_parallel_keyboard_interrupt_returns_130_and_cancels(monkeypatch):
     assert status == 130
     assert ("cancel", 1) in events
     assert ("cancel", 2) in events
-    assert ("cancel", 3) in events
+    assert ("cancel", 3) not in events
     assert ("shutdown", True, True) in events
 
 
@@ -142,7 +142,7 @@ def test_parallel_refusal_prints_finished_planets_from_same_batch(tmp_path, caps
             return False
 
     class FakeExecutor:
-        def __init__(self, max_workers):
+        def __init__(self, max_workers, mp_context=None):
             pass
 
         def submit(self, fn, seed, options, out_str):
