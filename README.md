@@ -126,7 +126,8 @@ For the library versions used to make the reference planets, install:
 python -m pip install ".[exact]"
 ```
 
-That works on Python 3.10 to 3.13.
+The pinned versions in `.[exact]` work on Python 3.10 to 3.13. The test workflow also tries Python 3.14 and 3.15
+with `.[test]` and the newest NumPy and SciPy available for each version.
 
 ## Taking part
 
